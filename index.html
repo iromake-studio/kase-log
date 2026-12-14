@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>かせログ</title>
+<meta name="description" content="アルバイト・パートの給料を、シフトから自動で計算。年収の壁もひと目でわかる管理アプリ。">
+<meta name="theme-color" content="#12A36A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="かせログ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!-- CSS: 色の設定 → 土台 → 画面ごと(順番が大事です) -->
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/wall.css">
+<link rel="stylesheet" href="css/workplaces.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/extras.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ホーム -->
+  <section id="screen-home" class="screen active">
+    <div class="brand-bar">
+      <img class="brand-icon" src="img/icon-96.png" alt="" width="34" height="34">
+      <span class="brand-name">かせログ</span>
+    </div>
+    <div id="home-content"></div>
+    <div class="section-label">カレンダー</div>
+    <div id="home-calendar" class="list-pad"></div>
+  </section>
+
+  <!-- 履歴 -->
+  <section id="screen-history" class="screen">
+    <button type="button" id="hs-back" class="hs-back">‹ 設定</button>
+    <div class="header-row">
+      <span class="header-title">勤務履歴</span>
+      <div class="segment view-segment" id="history-view-segment">
+        <button class="segment-btn active" data-view="list">リスト</button>
+        <button class="segment-btn" data-view="calendar">カレンダー</button>
+      </div>
+    </div>
+    <div id="history-list" class="list-pad"></div>
+    <div id="history-calendar" class="list-pad hidden"></div>
+  </section>
+
+  <!-- シフト追加/編集 -->
+  <section id="screen-add" class="screen">
+    <div class="nav-bar">
+      <span class="nav-btn" id="add-cancel">キャンセル</span>
+      <span class="nav-title" id="add-title">シフト追加</span>
+      <span class="nav-btn-placeholder"></span>
+    </div>
+
+    <div id="multi-date-fields" class="list-pad hidden">
+      <div class="tmpl-hint" style="padding:0 0 8px">カレンダーの日付をタップして、複数選択できます。</div>
+      <div id="multi-calendar"></div>
+    </div>
+
+    <div class="card-group" id="shared-fields">
+      <div class="card">
+        <div class="row" id="template-row-label">
+          <span class="row-label">テンプレート</span>
+          <select id="add-template" class="row-input"></select>
+        </div>
+        <div class="row">
+          <span class="row-label">勤務先</span>
+          <select id="add-workplace" class="row-input"></select>
+        </div>
+        <div class="row" id="single-date-row">
+          <span class="row-label">勤務日</span>
+          <input type="date" id="add-date" class="row-input">
+        </div>
+        <div class="row">
+          <span class="row-label">出勤</span>
+          <input type="time" id="add-start" class="row-input">
+        </div>
+        <div class="row">
+          <span class="row-label">退勤</span>
+          <input type="time" id="add-end" class="row-input">
+        </div>
+        <div class="row row-last">
+          <span class="row-label">休憩時間(分)</span>
+          <div class="stepper">
+            <button type="button" data-step="-5" aria-label="5分減らす">−</button>
+            <input type="number" id="add-break" class="row-input row-input-narrow" min="0" step="5" placeholder="0" inputmode="numeric">
+            <button type="button" data-step="5" aria-label="5分増やす">＋</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="add-result" class="result-card"></div>
+
+    <div class="bottom-pad">
+      <button id="add-save" class="btn-primary" disabled>保存する</button>
+    </div>
+  </section>
+
+  <!-- 勤務先一覧 -->
+  <section id="screen-workplaces" class="screen">
+    <div class="header-row">
+      <span class="header-title">勤務先</span>
+      <button id="workplace-add-btn" class="link-btn">＋ 追加</button>
+    </div>
+    <div id="workplace-list" class="list-pad"></div>
+  </section>
+
+  <!-- 日別シフト詳細モーダル -->
+  <div id="day-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="day-modal-title">シフト</span>
+        <span id="day-modal-close" class="modal-close">✕</span>
+      </div>
+      <div id="day-modal-list"></div>
+      <button id="day-modal-add" class="btn-primary" style="margin-top:14px">＋ この日にシフトを追加</button>
+    </div>
+  </div>
+
+  <!-- 時給ルール -->
+  <section id="screen-rates" class="screen">
+    <div class="nav-bar">
+      <span class="nav-btn" id="rates-back">← 戻る</span>
+      <span class="nav-title" id="rates-title">時給ルール</span>
+      <span class="nav-btn icon-btn" id="rates-edit-workplace"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3"/><path d="M13.5 6.5l4 4"/></svg></span>
+    </div>
+    <div id="rates-content"></div>
+  </section>
+
+  <!-- 設定: よく使うもの(目標・テンプレート・バックアップ)を上に、あまり触らないものは「詳細設定」にたたんでいます -->
+  <section id="screen-settings" class="screen">
+    <div class="header-title">設定</div>
+
+    <div class="section-label">月収目標</div>
+    <div class="list-pad">
+      <div class="card pad-14">
+        <div class="goal-row">
+          <span>¥</span>
+          <input type="number" id="settings-goal" class="goal-input">
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">テンプレート</div>
+    <div class="tmpl-hint" style="padding:0 20px 8px">シフト追加画面で選ぶと、勤務先と出退勤の時間が自動で入ります。</div>
+    <div class="list-pad">
+      <div class="card" id="template-list"></div>
+      <button class="rate-add-btn" id="template-add-btn">＋ テンプレートを追加</button>
+    </div>
+
+    <!-- 勤務履歴(下のタブにはないので、ここから開く) -->
+    <div id="hs-entry" class="list-pad hs-entry-wrap">
+      <button type="button" class="card hs-entry" id="hs-entry-btn">
+        <span class="hs-entry-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="hs-entry-text">
+          <span class="hs-entry-title">勤務履歴</span>
+          <span class="hs-entry-sub">これまでのシフトを見る・直す・消す</span>
+        </span>
+        <span class="hs-entry-arrow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+    </div>
+
+    <div class="section-label">バックアップ</div>
+    <div class="tmpl-hint" style="padding:0 20px 8px">データはこの端末内だけに保存されます。機種変更などに備えて、定期的に保存しましょう。</div>
+    <div class="list-pad">
+      <div class="card pad-14">
+        <div id="backup-status" class="backup-status"></div>
+        <button class="btn-primary" id="backup-export-btn">バックアップを保存</button>
+        <div class="backup-sub-row">
+          <button class="btn-confirm-cancel backup-sub-btn" id="backup-copy-btn">テキストをコピー</button>
+          <button class="btn-confirm-cancel backup-sub-btn" id="backup-import-btn">ファイルから復元</button>
+        </div>
+        <div class="backup-paste-toggle" id="backup-paste-toggle">コピーしたテキストから復元する</div>
+        <div id="backup-paste-area" class="hidden">
+          <textarea id="backup-paste-text" class="backup-textarea" placeholder="コピーしたバックアップを貼り付け"></textarea>
+          <button class="btn-confirm-cancel backup-sub-btn" id="backup-paste-go" style="width:100%">貼り付けた内容で復元</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="st-spacer"></div>
+
+    <!-- 詳細設定(たたんでおく) -->
+    <div class="st-fold" id="st-detail">
+      <button type="button" class="st-fold-head" aria-expanded="false">
+        <span class="st-fold-text">
+          <span class="st-fold-title">詳細設定</span>
+          <span class="st-fold-sub">祝日・曜日の区分</span>
+        </span>
+        <span class="chevron-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="st-fold-body hidden">
+        <div class="section-label">祝日設定</div>
+        <div class="tmpl-hint" style="padding:0 20px 8px">日本の祝日は自動で登録されます。不要な日の削除や、独自の休みの追加もできます。</div>
+        <div class="list-pad">
+          <div class="card" id="holiday-list"></div>
+          <div class="holiday-add-row">
+            <input type="date" id="holiday-input">
+            <button id="holiday-add-btn" class="btn-small">追加</button>
+          </div>
+        </div>
+
+        <div class="section-label">曜日の区分</div>
+        <div class="tmpl-hint" style="padding:0 20px 8px">オンにした曜日は、休日(祝日)と同じ時給ルールになります。</div>
+        <div class="weekday-picker" id="dow-group-picker" style="padding:0 20px 4px"></div>
+        <div class="tmpl-hint" id="dow-group-summary" style="padding:4px 20px 8px"></div>
+      </div>
+    </div>
+
+    <!-- ご利用にあたって(免責事項。文章は disclaimer-text.js) -->
+    <div class="st-fold" id="st-disclaimer">
+      <button type="button" class="st-fold-head" aria-expanded="false">
+        <span class="st-fold-text">
+          <span class="st-fold-title">ご利用にあたって</span>
+          <span class="st-fold-sub">免責事項など</span>
+        </span>
+        <span class="chevron-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="st-fold-body hidden">
+        <div class="list-pad">
+          <div class="card disclaimer-card" id="disclaimer-list"></div>
+        </div>
+      </div>
+    </div>
+    <!-- 一番下に「ご意見・不具合」とバージョン表示が自動で入ります(settings.js) -->
+  </section>
+
+  <!-- テンプレート編集モーダル -->
+  <div id="template-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="template-modal-title">テンプレート</span>
+        <span id="tmpl-modal-close" class="modal-close">✕</span>
+      </div>
+      <div class="section-label small">テンプレート名</div>
+      <input type="text" id="tmpl-modal-name" class="modal-input full" placeholder="例: 平日夜シフト">
+      <div class="section-label small">勤務先</div>
+      <select id="tmpl-modal-workplace" class="modal-input full"></select>
+      <div class="two-col" style="margin-top:12px">
+        <div>
+          <div class="section-label small">出勤</div>
+          <input type="time" id="tmpl-modal-start" class="modal-input">
+        </div>
+        <div>
+          <div class="section-label small">退勤</div>
+          <input type="time" id="tmpl-modal-end" class="modal-input">
+        </div>
+      </div>
+      <button id="tmpl-modal-save" class="btn-primary" style="margin-top:16px">保存</button>
+    </div>
+  </div>
+
+  <!-- ルール編集モーダル -->
+  <div id="rate-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">時給ルール</span>
+        <span id="modal-close" class="modal-close">✕</span>
+      </div>
+      <div class="section-label small">曜日</div>
+      <div class="segment">
+        <button class="segment-btn" id="daytype-weekday" data-value="weekday">月〜土</button>
+        <button class="segment-btn" id="daytype-holiday" data-value="holiday">日曜・祝日</button>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="section-label small">開始</div>
+          <input type="time" id="modal-start" class="modal-input">
+        </div>
+        <div>
+          <div class="section-label small">終了</div>
+          <input type="time" id="modal-end" class="modal-input">
+        </div>
+      </div>
+      <div class="section-label small">時給(円)</div>
+      <input type="number" id="modal-wage" class="modal-input full">
+      <button id="modal-save" class="btn-primary" style="margin-top:16px">保存</button>
+    </div>
+  </div>
+
+  <!-- 勤務先編集モーダル -->
+  <div id="workplace-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">勤務先を編集</span>
+        <span id="wp-modal-close" class="modal-close">✕</span>
+      </div>
+      <div class="section-label small">勤務先名</div>
+      <input type="text" id="wp-modal-name" class="modal-input full" placeholder="例: コンビニA">
+
+      <div class="section-label small">締め日</div>
+      <div class="segment daterule-segment" id="wp-modal-closing-type">
+        <button class="segment-btn" data-type="fixed">固定日</button>
+        <button class="segment-btn" data-type="endOfMonth">月末</button>
+      </div>
+      <input type="number" id="wp-modal-closing" class="modal-input full" min="1" max="31" style="margin-top:8px">
+
+      <div class="section-label small">給料日</div>
+      <div class="segment daterule-segment" id="wp-modal-payday-type">
+        <button class="segment-btn" data-type="fixed">固定日</button>
+        <button class="segment-btn" data-type="endOfMonth">月末</button>
+        <button class="segment-btn" data-type="lastWeekday">月末最後の平日</button>
+      </div>
+      <input type="number" id="wp-modal-payday" class="modal-input full" min="1" max="31" style="margin-top:8px">
+
+      <button id="wp-modal-save" class="btn-primary" style="margin-top:16px">保存</button>
+    </div>
+  </div>
+
+  <!-- 確認・通知モーダル(ネイティブconfirm/alertの代わり) -->
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="confirm-modal-title">確認</span>
+      </div>
+      <div id="confirm-modal-message" class="confirm-message"></div>
+      <div class="confirm-btn-row">
+        <button id="confirm-modal-cancel" class="btn-confirm-cancel">キャンセル</button>
+        <button id="confirm-modal-ok" class="btn-primary btn-danger">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- タブバー -->
+  <nav class="tabbar">
+    <button class="tab-item" data-tab="home">
+      <span class="tab-icon"><svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span class="tab-label">ホーム</span>
+    </button>
+    <button class="tab-item tab-item-center" data-tab="add">
+      <span class="tab-center-circle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="tab-center-label">シフト追加</span></span>
+    </button>
+    <button class="tab-item" data-tab="workplaces">
+      <span class="tab-icon"><svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M10 8h1M13 8h1M10 12h1M13 12h1M10 16h4"/></svg></span><span class="tab-label">勤務先</span>
+    </button>
+    <button class="tab-item" data-tab="settings">
+      <span class="tab-icon"><svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span class="tab-label">設定</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- JS: 読み込む順番が大事です(上から順に実行されます)
+     1. 設定  2. 免責の文章  3. 土台(script.js)  4. 画面・機能(下の順番のまま) -->
+<script src="js/config.js"></script>
+<script src="js/disclaimer-text.js"></script>
+<script src="js/script.js"></script>
+<script src="js/features/home.js"></script>
+<script src="js/features/wall.js"></script>
+<script src="js/features/workplaces.js"></script>
+<script src="js/features/extras.js"></script>
+<script src="js/features/settings.js"></script>
+</body>
+</html>
