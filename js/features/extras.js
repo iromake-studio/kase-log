@@ -24,13 +24,6 @@
 (function () {
   // ---------- 小さな道具 ----------
 
-  // 年収の壁タブを開いたら、ステップ3を完了にする
-  const baseSwitchTab = switchTab;
-  switchTab = function (tab, keepEditing) {
-    if (tab === "wall") saveMeta({ guideWallSeen: true });
-    return baseSwitchTab(tab, keepEditing);
-  };
-
   // ---------- 2. かんたん登録(モーダル) ----------
   function dayOptions(selected) {
     let h = "";
@@ -129,7 +122,7 @@
   function guideState() {
     const hasWp = state.workplaces.length > 0;
     const hasShift = state.shifts.length > 0;
-    return { hasWp, hasShift, wallSeen: !!loadMeta().guideWallSeen };
+    return { hasWp, hasShift, goalSet: !!loadMeta().guideGoalSet };
   }
 
   function stepHtml(n, done, title, desc, btnLabel, id, disabled) {
@@ -148,14 +141,19 @@
     const host = document.getElementById("home-content");
     if (!host || host.querySelector(".gd-card")) return;
     const g = guideState();
-    if (g.hasWp && g.hasShift) return;          // 使い始めている人には出さない
-    if (loadMeta().guideDismissed) return;       // 閉じた人には出さない
+    const meta = loadMeta();
+    if (meta.guideDismissed) return;             // 閉じた人には出さない
+    // 1・2が未完了なら表示。すでに表示した人は、3(月の目標)が終わるまで表示。
+    // 昔から使っている人(1・2が完了済みで、ガイドを一度も見ていない人)には出さない
+    const started = g.hasWp && g.hasShift;
+    if (started && !(meta.guideActive && !g.goalSet)) return;
+    if (!meta.guideActive) saveMeta({ guideActive: true });
 
     // ガイドと重なる「勤務先を追加する」の案内は消す
     const oldEmpty = host.querySelector(".hm-empty");
     if (oldEmpty) oldEmpty.remove();
 
-    const doneCount = [g.hasWp, g.hasShift, g.wallSeen].filter(Boolean).length;
+    const doneCount = [g.hasWp, g.hasShift, g.goalSet].filter(Boolean).length;
     const card = document.createElement("div");
     card.className = "gd-card";
     card.innerHTML = `
@@ -168,21 +166,45 @@
       </div>
       ${stepHtml(1, g.hasWp, "バイト先と時給を登録", "名前と時給、給料日だけでOK。あとから変えられます。", "登録する", "gd-s1", false)}
       ${stepHtml(2, g.hasShift, "シフトを入れる", "カレンダーで日付を選ぶと、給料が自動で計算されます。", "シフトを追加", "gd-s2", !g.hasWp)}
-      ${stepHtml(3, g.wallSeen, "年収の壁を確認", "扶養に関わる「年収の壁」までの残りが分かります。", "見てみる", "gd-s3", false)}
+      ${stepHtml(3, g.goalSet, "月の目標を決める", "ホームに、目標までの進み具合が出ます。", "設定する", "gd-s3", false)}
       <div class="gd-foot">以前のデータがある場合は、<button type="button" class="gd-link" id="gd-restore">設定からバックアップを復元</button>できます。</div>`;
     host.insertBefore(card, host.firstChild);
 
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
     on("gd-s1", openQuickStart);
     on("gd-s2", () => switchTab("add"));
-    on("gd-s3", () => switchTab("wall"));
+    on("gd-s3", () => {
+      switchTab("settings");
+      setTimeout(() => { const el = document.getElementById("settings-goal"); if (el) { el.focus(); el.select(); } }, 50);
+    });
     on("gd-restore", () => switchTab("settings"));
     on("gd-dismiss", () => { saveMeta({ guideDismissed: true }); card.remove(); });
+  }
+
+  // ---------- 3-2. バックアップのおすすめ(シフトが3件になったとき、一度だけ) ----------
+  function injectBackupNudge() {
+    const host = document.getElementById("home-content");
+    if (!host || host.querySelector(".bn-card")) return;
+    const meta = loadMeta();
+    if (meta.backupNudgeDone || meta.lastBackupAt) return;
+    if (state.shifts.length < 3) return;
+    const card = document.createElement("div");
+    card.className = "bn-card";
+    card.innerHTML = `
+      <div class="bn-text"><b>データを守りましょう</b><br>データはこの端末の中だけにあります。消えてしまう前に、バックアップを保存しておくと安心です。</div>
+      <div class="bn-btns">
+        <button type="button" class="gd-btn" id="bn-go">保存する</button>
+        <button type="button" class="gd-link" id="bn-later">あとで</button>
+      </div>`;
+    host.insertBefore(card, host.firstChild);
+    document.getElementById("bn-go").onclick = () => { saveMeta({ backupNudgeDone: true }); switchTab("settings"); };
+    document.getElementById("bn-later").onclick = () => { saveMeta({ backupNudgeDone: true }); card.remove(); };
   }
 
   const baseRenderHome = renderHome;
   renderHome = function () {
     baseRenderHome();
+    try { injectBackupNudge(); } catch (e) { console.error("バックアップの案内でエラー", e); }
     try { injectGuide(); } catch (e) { console.error("初回ガイドでエラー(通常のホームのまま表示します)", e); }
   };
 

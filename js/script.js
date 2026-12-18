@@ -985,6 +985,7 @@ function renderSettings() {
   document.getElementById("settings-goal").oninput = (e) => {
     state.monthlyGoal = Number(e.target.value) || 0;
     save();
+    saveMeta({ guideGoalSet: true }); // 初回ガイド「月の目標」を完了にする
   };
   renderHolidayList();
   document.getElementById("holiday-add-btn").onclick = () => {

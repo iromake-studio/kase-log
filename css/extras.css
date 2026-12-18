@@ -198,3 +198,10 @@ html, body { overscroll-behavior-y: contain; }
 }
 @keyframes ptr-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ptr-loading .ptr-circle::after { animation-duration: 1.6s; } }
+
+/* ---- バックアップのおすすめ(ホーム) ---- */
+.bn-card { margin: 8px 20px 12px; padding: 12px 14px; border-radius: 14px; background: #FFF6E8; border-left: 4px solid #FF9500; font-size: 12.5px; line-height: 1.6; }
+.bn-text b { font-size: 14px; }
+.bn-btns { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.bn-btns .gd-btn { background: #FF9500; }
+@media (min-width: 1024px) { #home-content > .bn-card { grid-column: 1 / -1; margin: 0 0 12px; } }

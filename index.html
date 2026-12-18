@@ -169,7 +169,7 @@
     </div>
 
     <div class="section-label">バックアップ</div>
-    <div class="tmpl-hint" style="padding:0 20px 8px">データはこの端末内だけに保存されます。機種変更などに備えて、定期的に保存しましょう。</div>
+    <div class="tmpl-hint" style="padding:0 20px 8px">場所や機種を変えるときや、万一に備えて、定期的に保存しましょう。</div>
     <div class="list-pad">
       <div class="card pad-14">
         <div id="backup-status" class="backup-status"></div>
@@ -186,7 +186,45 @@
       </div>
     </div>
 
+    <!-- データの保管(どこに保存されるかを図で) -->
+    <div class="section-label">データの保管</div>
+    <div class="list-pad">
+      <div class="card ds-card">
+        <div class="ds-lead">データは、<b>開いた場所ごとに別々</b>に保存されます。</div>
+        <div class="ds-box ds-a"><span class="ds-ic" aria-hidden="true">🌐</span><span class="ds-t"><b>Chrome で開く</b><small>Chromeの中に保存</small></span><span class="ds-tag">データA</span></div>
+        <div class="ds-box ds-b"><span class="ds-ic" aria-hidden="true">🧭</span><span class="ds-t"><b>Safari で開く</b><small>Safariの中に保存</small></span><span class="ds-tag">データB</span></div>
+        <div class="ds-box ds-c"><span class="ds-ic" aria-hidden="true">📱</span><span class="ds-t"><b>ホーム画面に追加したアプリ</b><small>アプリの中に保存(iPhone)</small></span><span class="ds-tag">データC</span></div>
+        <div class="ds-ng">A・B・C は<b>共有されません</b>。別の場所で開くと、空の状態から始まります。端末どうしの自動同期は、まだありません。</div>
+        <div class="ds-ok">場所や端末を変えるときは、いまの場所で「バックアップを保存」→ 新しい場所で「復元」します。</div>
+        <div class="ds-note">データが消えるのは、ブラウザの閲覧データの削除、機種変更・故障、iPhoneのSafariを長く開かなかったとき、など。</div>
+      </div>
+    </div>
+
     <div class="st-spacer"></div>
+
+    <!-- ホーム画面に追加する方法 -->
+    <div class="st-fold" id="st-addhome">
+      <button type="button" class="st-fold-head" aria-expanded="false">
+        <span class="st-fold-text">
+          <span class="st-fold-title">ホーム画面に追加する(iPhone)</span>
+          <span class="st-fold-sub">アプリのようにすぐ開けます</span>
+        </span>
+        <span class="chevron-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="st-fold-body hidden">
+        <div class="list-pad">
+          <div class="card ds-card">
+            <ol class="ds-steps">
+              <li><b>先に「バックアップを保存」</b>します(追加すると空の状態になるため)。</li>
+              <li>Safari で開き、下の<b>共有ボタン(□に↑)</b>を押します。</li>
+              <li><b>「ホーム画面に追加」</b>を選びます。</li>
+              <li>ホーム画面のアイコンから開き、設定の<b>「ファイルから復元」</b>で戻します。</li>
+            </ol>
+            <div class="ds-note">Android など、ほかの端末の手順は準備中です。</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- 詳細設定(たたんでおく) -->
     <div class="st-fold" id="st-detail">

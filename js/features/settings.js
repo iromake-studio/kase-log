@@ -193,11 +193,42 @@
     refreshStatus();
   }
 
-  // ---------- UI: first-run disclaimer ----------
+  // ---------- UI: first-run disclaimer(大事な3点 + 全文へのリンク) ----------
+  // 全文は、同意画面の上に重ねて開く。「閉じる」で同意画面に戻る
+  function openFullDisclaimer() {
+    if (document.getElementById("disc-full")) return;
+    const ov = document.createElement("div");
+    ov.className = "modal-overlay";
+    ov.id = "disc-full";
+    ov.style.zIndex = 110;
+    ov.innerHTML = `
+      <div class="modal disclaimer-modal" role="dialog" aria-modal="true" aria-labelledby="disc-full-title">
+        <div class="disc-modal-head"><div class="disc-modal-title" id="disc-full-title">ご利用にあたって</div></div>
+        <div class="disc-modal-body">${disclaimerItemsHtml()}</div>
+        <button class="btn-confirm-cancel disc-modal-btn" id="disc-full-close">閉じる</button>
+      </div>`;
+    document.body.appendChild(ov);
+    const close = () => { document.removeEventListener("keydown", onKey); ov.remove(); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", onKey);
+    ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+    document.getElementById("disc-full-close").onclick = close;
+  }
+
+  function summaryHtml(d) {
+    const list = Array.isArray(d.summary) ? d.summary : [];
+    return list.map((s) => `
+      <div class="cs-item${s.level === "important" ? " cs-important" : ""}">
+        <div class="cs-ic" aria-hidden="true">${esc(s.icon || "")}</div>
+        <div><div class="cs-title">${esc(s.title)}</div><div class="cs-body">${esc(s.body)}</div></div>
+      </div>`).join("");
+  }
+
   function maybeShowDisclaimer() {
     const d = getDisclaimer();
     const meta = loadMeta();
     if (meta.disclaimerVersion === d.version) return;
+    const hasSummary = Array.isArray(d.summary) && d.summary.length > 0;
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay";
     overlay.style.zIndex = 100;
@@ -205,14 +236,17 @@
       <div class="modal disclaimer-modal" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
         <div class="disc-modal-head">
           <img class="disc-modal-logo" src="img/icon-96.png" alt="" width="52" height="52">
-          <div class="disc-modal-title" id="disclaimer-title">ご利用にあたって</div>
+          <div class="disc-modal-title" id="disclaimer-title">${esc((window.APP && window.APP.name) || "")}へようこそ</div>
           ${d.intro ? `<p class="disc-modal-intro">${rich(d.intro)}</p>` : ""}
         </div>
-        <div class="disc-modal-body">${disclaimerItemsHtml()}</div>
+        <div class="disc-modal-body">${hasSummary ? summaryHtml(d) : disclaimerItemsHtml()}</div>
         <button class="btn-primary disc-modal-btn" id="disclaimer-ok">同意して始める</button>
+        ${hasSummary ? `<button type="button" class="cs-link" id="disclaimer-more">ご利用にあたって(全文)を読む ›</button>` : ""}
       </div>
     `;
     document.body.appendChild(overlay);
+    const more = document.getElementById("disclaimer-more");
+    if (more) more.onclick = openFullDisclaimer;
     document.getElementById("disclaimer-ok").onclick = () => {
       saveMeta({ disclaimerVersion: d.version, disclaimerAcceptedAt: new Date().toISOString() });
       overlay.remove();
@@ -290,11 +324,11 @@
     wrap.innerHTML = `
       <div class="fb-card">
         <div class="fb-title">ご意見・不具合</div>
-        <div class="fb-sub">使いにくい点や、困ったことを教えてください。</div>
+        <div class="fb-sub">ベータ版です。使いにくい点や、不具合を教えてください。</div>
         <a class="fb-btn" id="fb-send" href="${esc(urlReady() ? FEEDBACK_FORM_URL : "#")}" target="_blank" rel="noopener noreferrer">
           <span>ご意見・不具合を送る</span>${ICON_EXT}
         </a>
-        <div class="fb-note" id="fb-note" role="status" hidden>フォームのURLが未設定です。</div>
+        <div class="fb-note" id="fb-note" role="status" hidden>フォームのURLが未設定です(feedback.js の先頭で設定します)</div>
       </div>
       <div class="fb-version" id="fb-version">${esc(versionText())}</div>`;
     wrap.querySelector("#fb-send").addEventListener("click", (e) => {
