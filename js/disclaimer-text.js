@@ -25,13 +25,13 @@
 window.DISCLAIMER_TEXT = {
   version: 5,
 
-  intro: `「${(window.APP && window.APP.name) || "このアプリ"}」を使う前に、3つだけ確認してください。`,
+  intro: `「${(window.APP && window.APP.name) || "このアプリ"}」をご利用になる前に、次の3点をご確認ください。`,
 
-  // 初回の同意画面に出す「大事な3点」(くわしい全文は下の items)
+  // 初回の同意画面に出す「大事な3点」(くわしい全文は下の items)。icon は settings.js の ICONS の名前
   summary: [
-    { icon: "🧪", level: "important", title: "いまは「ベータ版」です", body: "開発中のため、不具合や、予告なしの変更があります。" },
-    { icon: "💾", level: "important", title: "データは、開いた場所に保存されます", body: "Chrome・Safari・ホーム画面のアプリで、それぞれ別に保存されます。消えることもあります。" },
-    { icon: "🧮", title: "金額は「目安」です", body: "給与明細とずれることがあります。" },
+    { icon: "flask", title: "ベータ版でのご提供です", body: "開発中のため、不具合が生じたり、予告なく内容を変更したりすることがあります。" },
+    { icon: "phone", title: "データはご利用の場所ごとに保存されます", body: "Chrome・Safari・ホーム画面に追加したアプリでは、それぞれ別の場所に保存され、データは共有されません。" },
+    { icon: "calc", title: "表示金額は目安です", body: "実際の給与明細と異なる場合があります。" },
   ],
 
   items: [

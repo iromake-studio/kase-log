@@ -331,7 +331,7 @@ select.row-input {
 .brand-bar { display: flex; align-items: center; gap: 10px; padding: 16px 20px 0; }
 .brand-icon { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 2px 8px var(--brand-shadow); display: block; }
 .brand-name { font-size: 19px; font-weight: 800; color: var(--brand-dark); letter-spacing: 0.02em; }
-.brand-name::after { content: "β"; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #FF9500; color: #fff; font-size: 10px; font-weight: 800; vertical-align: 3px; letter-spacing: 0; }
+.brand-name::after { content: "β"; margin-left: 6px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--brand); background: var(--brand-tint); color: var(--brand-dark); font-size: 10px; font-weight: 800; vertical-align: 3px; letter-spacing: 0; }
 .brand-bar + #home-content .home-month-row { padding-top: 14px; }
 
 /* ==========================================================

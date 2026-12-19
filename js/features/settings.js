@@ -215,11 +215,19 @@
     document.getElementById("disc-full-close").onclick = close;
   }
 
+  // 同意画面で使う線のアイコン(アプリのほかの画面とそろえた細い線)
+  const ICONS = {
+    flask: '<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2l-5-10V3"/>',
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h2M13.5 12h2M8.5 16h2M13.5 16h2"/>',
+  };
+  const iconSvg = (name) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+
   function summaryHtml(d) {
     const list = Array.isArray(d.summary) ? d.summary : [];
     return list.map((s) => `
-      <div class="cs-item${s.level === "important" ? " cs-important" : ""}">
-        <div class="cs-ic" aria-hidden="true">${esc(s.icon || "")}</div>
+      <div class="cs-item">
+        <div class="cs-ic" aria-hidden="true">${iconSvg(s.icon)}</div>
         <div><div class="cs-title">${esc(s.title)}</div><div class="cs-body">${esc(s.body)}</div></div>
       </div>`).join("");
   }
@@ -324,7 +332,7 @@
     wrap.innerHTML = `
       <div class="fb-card">
         <div class="fb-title">ご意見・不具合</div>
-        <div class="fb-sub">ベータ版です。使いにくい点や、不具合を教えてください。</div>
+        <div class="fb-sub">ベータ版です。使いにくい点や不具合がありましたら、お知らせください。</div>
         <a class="fb-btn" id="fb-send" href="${esc(urlReady() ? FEEDBACK_FORM_URL : "#")}" target="_blank" rel="noopener noreferrer">
           <span>ご意見・不具合を送る</span>${ICON_EXT}
         </a>

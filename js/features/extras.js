@@ -160,14 +160,14 @@
       <div class="gd-head">
         <div>
           <div class="gd-h1">はじめに</div>
-          <div class="gd-h2">${(window.APP && window.APP.name) ? esc(window.APP.name) + "へようこそ。" : ""}3つの手順で使えます(${doneCount}/3)</div>
+          <div class="gd-h2">${(window.APP && window.APP.name) ? esc(window.APP.name) + "へようこそ。" : ""}3つの手順でご利用いただけます(${doneCount}/3)</div>
         </div>
         <button type="button" class="gd-x" id="gd-dismiss" aria-label="はじめにを閉じる">閉じる</button>
       </div>
-      ${stepHtml(1, g.hasWp, "バイト先と時給を登録", "名前と時給、給料日だけでOK。あとから変えられます。", "登録する", "gd-s1", false)}
+      ${stepHtml(1, g.hasWp, "バイト先と時給を登録", "名前・時給・給料日だけで登録できます。後から変更も可能です。", "登録する", "gd-s1", false)}
       ${stepHtml(2, g.hasShift, "シフトを入れる", "カレンダーで日付を選ぶと、給料が自動で計算されます。", "シフトを追加", "gd-s2", !g.hasWp)}
-      ${stepHtml(3, g.goalSet, "月の目標を決める", "ホームに、目標までの進み具合が出ます。", "設定する", "gd-s3", false)}
-      <div class="gd-foot">以前のデータがある場合は、<button type="button" class="gd-link" id="gd-restore">設定からバックアップを復元</button>できます。</div>`;
+      ${stepHtml(3, g.goalSet, "月の目標を決める", "ホームに、目標までの進み具合が表示されます。", "設定する", "gd-s3", false)}
+      <div class="gd-foot">以前のデータをお持ちの場合は、<button type="button" class="gd-link" id="gd-restore">設定からバックアップを復元</button>できます。</div>`;
     host.insertBefore(card, host.firstChild);
 
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
@@ -191,7 +191,7 @@
     const card = document.createElement("div");
     card.className = "bn-card";
     card.innerHTML = `
-      <div class="bn-text"><b>データを守りましょう</b><br>データはこの端末の中だけにあります。消えてしまう前に、バックアップを保存しておくと安心です。</div>
+      <div class="bn-text"><b>バックアップをおすすめします</b><br>データはこの端末の中にのみ保存されています。万一に備えて、バックアップを保存しておくと安心です。</div>
       <div class="bn-btns">
         <button type="button" class="gd-btn" id="bn-go">保存する</button>
         <button type="button" class="gd-link" id="bn-later">あとで</button>
