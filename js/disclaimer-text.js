@@ -30,7 +30,7 @@ window.DISCLAIMER_TEXT = {
   // 初回の同意画面に出す「大事な3点」(くわしい全文は下の items)。icon は settings.js の ICONS の名前
   summary: [
     { icon: "flask", title: "ベータ版でのご提供です", body: "開発中のため、不具合が生じたり、予告なく内容を変更したりすることがあります。" },
-    { icon: "phone", title: "データはご利用の場所ごとに保存されます", body: "Chrome・Safari・ホーム画面に追加したアプリでは、それぞれ別の場所に保存され、データは共有されません。" },
+    { icon: "phone", guide: "data", title: "データはご利用の場所ごとに保存されます", body: "Chrome・Safari・ホーム画面に追加したアプリでは、それぞれ別の場所に保存され、データは共有されません。" },
     { icon: "calc", title: "表示金額は目安です", body: "実際の給与明細と異なる場合があります。" },
   ],
 

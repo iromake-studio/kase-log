@@ -186,6 +186,7 @@
     if (list) list.innerHTML = disclaimerItemsHtml();
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
     on("backup-export-btn", exportBackup);
+    on("ds-more", () => openDataGuide({ fromSettings: true }));
     on("backup-copy-btn", copyBackup);
     on("backup-import-btn", pickFile);
     on("backup-paste-toggle", () => document.getElementById("backup-paste-area").classList.toggle("hidden"));
@@ -223,13 +224,118 @@
   };
   const iconSvg = (name) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 
+  // ---------- 「データの保管について」くわしい説明(同意画面と設定タブの両方から開く) ----------
+  const dgIc = (p) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const DG_TILES = `
+    <div class="ds-grid">
+      <div class="ds-tile"><span class="ds-ic">${dgIc('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')}</span><span class="ds-name">Chrome</span><span class="ds-tag">データA</span></div>
+      <div class="ds-tile"><span class="ds-ic">${dgIc('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>')}</span><span class="ds-name">Safari</span><span class="ds-tag">データB</span></div>
+      <div class="ds-tile"><span class="ds-ic">${dgIc('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>')}</span><span class="ds-name">ホーム画面のアプリ</span><span class="ds-tag">データC</span></div>
+    </div>`;
+
+  function openDataGuide(opts) {
+    if (document.getElementById("dg-modal")) return;
+    const fromSettings = !!(opts && opts.fromSettings);
+    const ov = document.createElement("div");
+    ov.className = "modal-overlay";
+    ov.id = "dg-modal";
+    ov.style.zIndex = 120;
+    ov.innerHTML = `
+      <div class="modal dg-modal" role="dialog" aria-modal="true" aria-labelledby="dg-title">
+        <div class="dg-head">
+          <div class="dg-title" id="dg-title">データの保管について</div>
+          <button type="button" class="dg-x" id="dg-x" aria-label="閉じる">✕</button>
+        </div>
+        <div class="dg-body">
+          <div class="dg-lead">かせログのデータは、<b>この端末の中だけ</b>に保存されます。<br>制作者のサーバーには送信されません。</div>
+
+          <div class="dg-sec">
+            <div class="dg-h"><span class="dg-n">1</span>データが保存される場所</div>
+            <p class="dg-p">アプリを開いた<b>場所ごとに、別々</b>に保存されます。</p>
+            ${DG_TILES}
+            <div class="ds-split"><span>A・B・C は共有されません</span></div>
+            <p class="dg-p">たとえば、Safariで入力したデータは、ホーム画面に追加したアプリには表示されません。アプリを開くと、データのない状態から始まります。</p>
+            <div class="dg-tip">元のSafariには、データが残っています。消えたわけではありません。</div>
+            <p class="dg-small">Androidやパソコンでは、保存の仕組みが端末やブラウザにより異なる場合があります。場所を変えるときは、念のためバックアップをご利用ください。</p>
+          </div>
+
+          <div class="dg-sec">
+            <div class="dg-h"><span class="dg-n">2</span>データが見えなくなる主な場合</div>
+            <ul class="dg-list">
+              <li><b>別の場所でアプリを開いた</b><span>Chrome と Safari の切り替え、ホーム画面に追加したとき など。元の場所には残っています。</span></li>
+              <li><b>機種変更をした</b><span>新しい端末には、データは引き継がれません。</span></li>
+              <li><b>ブラウザの閲覧データを削除した</b><span>「サイトデータ」「履歴とWebサイトデータ」の削除でも、消えます。</span></li>
+              <li><b>端末の故障・紛失</b></li>
+              <li><b>iPhoneのSafariを、長期間開かなかった</b><span>Safariの仕様により、データが削除されることがあります。</span></li>
+            </ul>
+            <div class="dg-tip dg-tip-warn">上の2つ目以降は、バックアップがないと元に戻せません。</div>
+          </div>
+
+          <div class="dg-sec">
+            <div class="dg-h"><span class="dg-n">3</span>データを守る方法 ー バックアップ</div>
+            <ol class="dg-steps">
+              <li>設定タブの<b>「バックアップを保存」</b>を押します。</li>
+              <li>ファイルとして保存されます。<b>「テキストをコピー」</b>でメモアプリに貼り付けて保管することもできます。</li>
+              <li>月に1回など、<b>定期的に</b>保存すると安心です。</li>
+            </ol>
+            ${fromSettings ? '<button type="button" class="btn-primary dg-go" id="dg-go">バックアップ欄へ移動する</button>' : ''}
+          </div>
+
+          <div class="dg-sec">
+            <div class="dg-h"><span class="dg-n">4</span>場所や端末を変更するとき</div>
+            <ol class="dg-steps">
+              <li>いまの場所で<b>「バックアップを保存」</b>します。</li>
+              <li>新しい場所(新しい端末)で、かせログを開きます。</li>
+              <li>設定の<b>「ファイルから復元」</b>を選び、保存したファイルを読み込みます。</li>
+            </ol>
+            <div class="dg-tip dg-tip-warn">復元すると、新しい場所にあるデータは上書きされます。</div>
+            <p class="dg-small"><b>ホーム画面に追加する前にも、バックアップを保存してください。</b>${fromSettings ? "手順は、設定の「ホーム画面に追加する」に書いています。" : "手順は、ご利用開始後の設定タブに書いています。"}</p>
+          </div>
+
+          <div class="dg-sec">
+            <div class="dg-future">
+              <div class="dg-future-h">今後について</div>
+              <p>端末や場所が変わっても、データを引き継げるようにするため、<b>アカウント連携などの方法を検討しています</b>。時期や内容は、まだ決まっておりません。</p>
+              <p>「こんな方法があると安心」というご意見がありましたら、設定タブの「ご意見・不具合を送る」からお寄せください。</p>
+            </div>
+          </div>
+
+          <div class="dg-sec">
+            <div class="dg-h"><span class="dg-n">?</span>よくある質問</div>
+            <details class="dg-q"><summary>ホーム画面に追加したら、データが消えました。</summary><p>消えたのではなく、別の場所のため表示されていません。元のSafariで開くと、データは残っています。バックアップで、アプリ側へ移せます。</p></details>
+            <details class="dg-q"><summary>パソコンとスマホで、同じデータを使えますか。</summary><p>現在はできません(自動同期には未対応です)。バックアップで移せますが、移したあとの変更は、自動では反映されません。</p></details>
+            <details class="dg-q"><summary>バックアップは、どこに保存されますか。</summary><p>「バックアップを保存」では、端末にファイルとして保存されます。iPhoneでは、共有メニューの「“ファイル”に保存」などを選んでください。</p></details>
+            <details class="dg-q"><summary>入力した内容は、外部に送られますか。</summary><p>制作者のサーバーには送信されません。データは、お使いの端末の中にのみ保存されます。</p></details>
+          </div>
+        </div>
+        <button type="button" class="btn-confirm-cancel dg-close" id="dg-close">閉じる</button>
+      </div>`;
+    document.body.appendChild(ov);
+    const close = () => { document.removeEventListener("keydown", onKey); ov.remove(); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", onKey);
+    ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+    document.getElementById("dg-x").onclick = close;
+    document.getElementById("dg-close").onclick = close;
+    const go = document.getElementById("dg-go");
+    if (go) go.onclick = () => {
+      close();
+      const el = document.getElementById("backup-export-btn");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+  }
+  window.openDataGuide = openDataGuide;
+
   function summaryHtml(d) {
     const list = Array.isArray(d.summary) ? d.summary : [];
-    return list.map((s) => `
-      <div class="cs-item">
+    return list.map((s) => {
+      const inner = `
         <div class="cs-ic" aria-hidden="true">${iconSvg(s.icon)}</div>
-        <div><div class="cs-title">${esc(s.title)}</div><div class="cs-body">${esc(s.body)}</div></div>
-      </div>`).join("");
+        <div class="cs-main"><div class="cs-title">${esc(s.title)}</div><div class="cs-body">${esc(s.body)}</div>${s.guide ? '<div class="cs-more">くわしく見る ›</div>' : ""}</div>`;
+      return s.guide
+        ? `<button type="button" class="cs-item cs-tap" data-guide="${esc(s.guide)}">${inner}</button>`
+        : `<div class="cs-item">${inner}</div>`;
+    }).join("");
   }
 
   function maybeShowDisclaimer() {
@@ -253,6 +359,7 @@
       </div>
     `;
     document.body.appendChild(overlay);
+    overlay.querySelectorAll("[data-guide]").forEach((b) => { b.onclick = () => openDataGuide(); });
     const more = document.getElementById("disclaimer-more");
     if (more) more.onclick = openFullDisclaimer;
     document.getElementById("disclaimer-ok").onclick = () => {
