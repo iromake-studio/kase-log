@@ -283,3 +283,7 @@
 .dg-future p:last-child { margin-bottom: 0; font-size: 12px; color: #636366; }
 .dg-future b { color: #1C1C1E; }
 .ds-future { color: var(--brand-dark, #0B7F52); font-weight: 600; }
+
+/* ホーム画面に追加する手順(iPhone / Android 切り替え) */
+.ah-seg { margin-bottom: 12px; }
+.ah-lead { font-size: 13px; line-height: 1.75; color: #3A3A3C; margin-bottom: 10px; }
