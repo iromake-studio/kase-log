@@ -205,25 +205,47 @@
 
     <div class="st-spacer"></div>
 
-    <!-- ホーム画面に追加する方法 -->
+    <!-- ホーム画面に追加する方法(iPhone / Android) -->
     <div class="st-fold" id="st-addhome">
       <button type="button" class="st-fold-head" aria-expanded="false">
         <span class="st-fold-text">
-          <span class="st-fold-title">ホーム画面に追加する(iPhone)</span>
-          <span class="st-fold-sub">アプリのようにすぐ開けます</span>
+          <span class="st-fold-title">ホーム画面に追加する</span>
+          <span class="st-fold-sub">iPhone・Android の手順</span>
         </span>
         <span class="chevron-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
       </button>
       <div class="st-fold-body hidden">
         <div class="list-pad">
           <div class="card ds-card">
-            <ol class="ds-steps">
-              <li>先に<b>「バックアップを保存」</b>します(追加後は、データのない状態から始まるため)。</li>
-              <li>Safari でこのページを開き、画面下の<b>共有ボタン(□に↑)</b>を押します。</li>
-              <li><b>「ホーム画面に追加」</b>を選択します。</li>
-              <li>ホーム画面のアイコンから開き、設定の<b>「ファイルから復元」</b>でデータを戻します。</li>
-            </ol>
-            <div class="ds-note">Androidなど、ほかの端末の手順は準備中です。</div>
+            <div class="segment ah-seg" id="ah-seg">
+              <button type="button" class="segment-btn active" data-os="ios">iPhone</button>
+              <button type="button" class="segment-btn" data-os="android">Android</button>
+            </div>
+
+            <div class="ah-pane" id="ah-ios">
+              <div class="ah-lead">Safari で開いて追加します。アプリのようにすぐ開けるようになります。</div>
+              <ol class="ds-steps">
+                <li>先に、設定の<b>「バックアップを保存」</b>を行います。追加後は、データのない状態から始まるためです。</li>
+                <li><b>Safari</b> で、かせログのページを開きます。</li>
+                <li>画面下の<b>共有ボタン(□に↑)</b>をタップします。</li>
+                <li>表示されたメニューを下へスクロールし、<b>「ホーム画面に追加」</b>をタップします。</li>
+                <li>名前を確認し、右上の<b>「追加」</b>をタップします。</li>
+                <li>ホーム画面に追加されたアイコンから開き、設定の<b>「ファイルから復元」</b>でデータを戻します。</li>
+              </ol>
+            </div>
+
+            <div class="ah-pane hidden" id="ah-android">
+              <div class="ah-lead">Chrome で開いて追加します。アプリのようにすぐ開けるようになります。</div>
+              <ol class="ds-steps">
+                <li>先に、設定の<b>「バックアップを保存」</b>を行います。念のための備えです。</li>
+                <li><b>Chrome</b> で、かせログのページを開きます。</li>
+                <li>画面右上の<b>「︙」(縦に並んだ3つの点)</b>をタップします。</li>
+                <li><b>「ホーム画面に追加」</b>または<b>「インストール」</b>をタップします(表示名は、Chromeのバージョンにより異なります)。</li>
+                <li>確認の画面で、<b>「インストール」</b>または<b>「追加」</b>をタップします。</li>
+                <li>ホーム画面(またはアプリ一覧)にアイコンが追加されます。開いて、データが表示されているかを確認します。表示されない場合は、設定の<b>「ファイルから復元」</b>で戻します。</li>
+              </ol>
+              <div class="ds-note">データが引き継がれるかどうかは、端末やブラウザの種類によって異なります。メニューに項目が見当たらない場合は、Chromeを最新版に更新してください。Samsung Internet など、Chrome 以外のブラウザでは、メニューの名前が異なります。</div>
+            </div>
           </div>
         </div>
       </div>
