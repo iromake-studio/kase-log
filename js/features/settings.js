@@ -400,6 +400,17 @@
     wireFolds();
     const back = document.getElementById("hs-back");
     if (back) back.onclick = () => switchTab("settings");
+    // ホーム画面に追加する手順: iPhone / Android の切り替え(開いている端末に合わせて、最初の表示を選ぶ)
+    const seg = document.getElementById("ah-seg");
+    if (seg) {
+      const show = (os) => {
+        seg.querySelectorAll(".segment-btn").forEach((b) => b.classList.toggle("active", b.dataset.os === os));
+        document.getElementById("ah-ios").classList.toggle("hidden", os !== "ios");
+        document.getElementById("ah-android").classList.toggle("hidden", os !== "android");
+      };
+      seg.querySelectorAll(".segment-btn").forEach((b) => { b.onclick = () => show(b.dataset.os); });
+      show(/Android/i.test(navigator.userAgent) ? "android" : "ios");
+    }
     const entry = document.getElementById("hs-entry-btn");
     if (entry) entry.onclick = () => switchTab("history");
   });
