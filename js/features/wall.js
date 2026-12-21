@@ -152,10 +152,9 @@
     return cfg.walls.filter((w) => w.enabled && w.amount > 0).sort((x, y) => x.amount - y.amount);
   }
 
-  function wallRowsHtml(a, walls, today, cfg, highlightFirst) {
+  function wallRowsHtml(a, walls, today, cfg, nextWall) {
     const when = cfg.basis === "payday" ? "給料" : "勤務";
-    const nextIdx = highlightFirst ? 0 : -1;
-    return walls.map((w, i) => {
+    return walls.map((w) => {
       const ratio = a.total / w.amount;
       const st = ratio >= 1 ? "over" : ratio >= 0.85 ? "warn" : "ok";
       const pct = Math.min(100, Math.round(ratio * 100));
@@ -172,9 +171,9 @@
         msg = `あと ${yen(remain)} ${hours}`;
       }
       return `
-        <div class="wall-row wall-${st}${i === nextIdx ? " wall-next" : ""}">
+        <div class="wall-row wall-${st}${w === nextWall ? " wall-next" : ""}">
           <div class="wall-row-top">
-            <span class="wall-name">${escapeHtml(w.name)}</span>
+            <span class="wall-name">${escapeHtml(w.name)}${w === nextWall ? '<span class="wall-tag">いちばん近い</span>' : ""}</span>
             <span class="wall-amount">${man(w.amount)}</span>
           </div>
           ${w.effect ? `<div class="wall-effect">${escapeHtml(w.effect)}</div>` : ""}
@@ -205,7 +204,7 @@
   let yearOffset = 0; // 0 = 今年 / 1 = 来年
 
   // たたむ・開く(開き具合は、画面を描き直しても覚えておく)
-  const foldOpen = { others: false, chart: false };
+  const foldOpen = { chart: false };
   function foldHtml(key, title, sub, bodyHtml) {
     const open = foldOpen[key];
     return `
@@ -221,25 +220,17 @@
       </div>`;
   }
 
-  // いちばん近い壁を大きく、ほかの壁はたたんでおく
+  // すべての壁を1つのカードに並べる(いちばん近い壁には印を付ける)
   function wallsSectionHtml(a, walls, today, cfg) {
     if (walls.length === 0) {
-      return `<div class="wall-card"><div class="wall-set-hint">表示する壁がありません。下の「壁の設定」でONにしてください。</div></div>`;
+      return `<div class="wall-card"><div class="wall-set-hint">表示する壁がありません。下の「壁の設定」でチェックを入れてください。</div></div>`;
     }
-    const next = walls.find((w) => a.total < w.amount);
-    if (!next) { // すべて超えている: 全部そのまま見せる
-      return `<div class="wall-card">
-        <div class="wall-card-title">すべての壁を超えています</div>
-        <div class="wall-rows">${wallRowsHtml(a, walls, today, cfg, false)}</div>
-      </div>`;
-    }
-    const others = walls.filter((w) => w !== next);
+    const next = walls.find((w) => a.total < w.amount) || null;
     return `
       <div class="wall-card">
-        <div class="wall-card-title">いちばん近い壁</div>
-        <div class="wall-rows wall-rows-one">${wallRowsHtml(a, [next], today, cfg, true)}</div>
-      </div>
-      ${others.length ? foldHtml("others", `ほかの壁を見る(${others.length})`, "", `<div class="wall-rows wall-rows-others">${wallRowsHtml(a, others, today, cfg, false)}</div>`) : ""}`;
+        <div class="wall-card-title">${next ? "壁までの距離" : "すべての壁を超えています"}</div>
+        <div class="wall-rows wall-rows-all">${wallRowsHtml(a, walls, today, cfg, next)}</div>
+      </div>`;
   }
 
   function renderWallMain() {
@@ -268,8 +259,10 @@
     container.innerHTML = `
       <div class="wall-lead">表示する金額は一般的な目安です。扶養や税金の判断は、ご家族や勤務先などにご確認ください。</div>
       <div class="wall-card">
-        <div class="wall-sub">${year}年 ・ ${isPayday ? "給料日ベース" : "勤務日ベース"} ・ ${cfg.profile === "student" ? "学生(19〜22歳)" : "学生以外"}</div>
-        <div class="wall-income-label">${year}年の収入(見込み)</div>
+        <div class="wall-income-head">
+          <span class="wall-income-label">${year}年の収入(見込み)</span>
+          <span class="wall-chip">${isPayday ? "給料日ベース" : "勤務日ベース"} ・ ${cfg.profile === "student" ? "学生" : "学生以外"}</span>
+        </div>
         <div class="wall-income">${yenBig(a.total)}</div>
         <div class="wall-income-sub">${isPayday ? "支払い済み" : "勤務済み"} ${yen(a.paid)} ／ これから ${yen(a.upcoming)}</div>
         ${forecastHtml}
@@ -279,7 +272,6 @@
 
       ${foldHtml("chart", "月ごとの収入グラフ", `${isPayday ? "給料が支払われる月" : "勤務した月"}で集計(万円)`, `<div class="wall-fold-card">${chartHtml(a, year, today)}</div>`)}
 
-      <div class="wall-foot">※ 表示する金額は一般的な目安です。実際の判定は、ご家族・勤務先・お住まいの自治体などにご確認ください。</div>
     `;
     container.querySelectorAll("[data-wallfold]").forEach((btn) => {
       btn.onclick = () => { foldOpen[btn.dataset.wallfold] = !foldOpen[btn.dataset.wallfold]; renderWallMain(); };
@@ -416,7 +408,6 @@
           <span class="chevron-icon" id="wall-set-chev">${ICON_CHEVRON_DOWN}</span>
         </button>
       <div class="wall-fold-body hidden" id="wall-set-body">
-      <div class="tmpl-hint" style="padding:12px 20px 8px">金額は2026年10月時点の目安です。制度が変わったときは、ご自身で直せます。</div>
       <div class="list-pad">
         <div class="card pad-14">
           <div class="wall-set-label">あなたの区分</div>
@@ -425,24 +416,39 @@
             <button class="segment-btn" data-profile="student">学生(19〜22歳)</button>
           </div>
           <div class="wall-set-label">集計の基準</div>
-          <div class="segment" id="wall-basis-seg" style="margin-bottom:6px">
+          <div class="segment" id="wall-basis-seg" style="margin-bottom:8px">
             <button class="segment-btn" data-basis="payday">給料日ベース</button>
             <button class="segment-btn" data-basis="workday">勤務日ベース</button>
           </div>
-          <div class="wall-set-hint">税金は「給料が支払われた年」で数えるため、給料日ベースがおすすめです(12月勤務分が1月払いなら、翌年の収入)。</div>
+          <div class="wall-set-hint">税金は「給料が支払われた年」で数えるため、給料日ベースをおすすめします。(12月勤務分が1月払いの場合は、翌年の収入になります)</div>
         </div>
       </div>
-      <div class="list-pad" style="margin-top:12px">
+
+      <div class="list-pad" style="margin-top:16px">
+        <div class="wall-set-head">表示する壁と金額</div>
+        <div class="wall-set-hint wall-set-head-sub">チェックを入れた壁が、上の画面に表示されます。金額は2026年10月時点の目安です。制度が変わったときは、ご自身で直せます。</div>
         <div class="card" id="wall-list"></div>
+
+        <div class="wall-set-head" style="margin-top:16px">自分の壁を追加</div>
+        <div class="wall-set-hint wall-set-head-sub">勤務先の手当の基準など、気になる金額を追加できます。</div>
         <div class="wall-add-row">
-          <input type="text" id="wall-add-name" class="modal-input" placeholder="壁の名前(例: 会社の手当)">
+          <input type="text" id="wall-add-name" class="modal-input" placeholder="名前(例: 手当)">
           <input type="number" id="wall-add-amount" class="modal-input wall-add-amount" placeholder="万円" step="0.1" min="0">
           <button class="btn-small" id="wall-add-btn">追加</button>
         </div>
-        <button class="rate-add-btn" id="wall-reset-btn" style="width:100%;margin:12px 0 0">壁の金額を初期値(2026年の目安)に戻す</button>
-        <div class="wall-set-hint" style="margin-top:12px">
-          <b>社会保険(勤務先):</b> 2026年10月から、月額8.8万円(年収約106万円)の賃金要件はなくなりました。現在の主な要件は「週20時間以上」「従業員51人以上の企業」で、昼間の学生は原則対象外です。企業の規模要件は2027年10月から段階的に広がります。確認先: アルバイト先。
+
+        <div class="card pad-14 wall-info" style="margin-top:16px">
+          <div class="wall-set-head" style="margin:0 0 6px">社会保険(勤務先)について</div>
+          <div class="wall-set-hint">
+            2026年10月から、月額8.8万円(年収約106万円)の賃金要件はなくなりました。現在の主な要件は、次のとおりです。<br>
+            ・週の所定労働時間が20時間以上<br>
+            ・従業員51人以上の企業(2027年10月から拡大)<br>
+            ・昼間の学生は、原則対象外<br>
+            確認先: アルバイト先
+          </div>
         </div>
+
+        <button class="rate-add-btn" id="wall-reset-btn" style="width:100%;margin:16px 0 4px">壁の金額を初期値(2026年の目安)に戻す</button>
       </div>
       </div>
       </div>
