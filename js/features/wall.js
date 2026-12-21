@@ -17,25 +17,25 @@
     const list = [
       {
         id: "juminzei", name: "住民税", effect: "超えると住民税がかかる(翌年度から)", amount: 1100000, enabled: true,
-        note: "自治体によって金額が変わります。課税されるのは翌年度です。",
+        note: "東京23区など1級地・扶養なしの目安です。お住まいの自治体で変わります。課税は翌年度で、2026年分の収入は基準が上がる見込みです。確認先: お住まいの市区町村。",
       },
       {
         id: "shotokuzei", name: "所得税", effect: "超えると所得税がかかる", amount: after2026 ? 1780000 : 1600000, enabled: true,
         note: after2026
-          ? "2026年分から178万円に引き上げられました。勤労学生控除などで変わる場合があります。"
+          ? "178万円は2026・2027年分の特例で、2028年分からは168万円になる予定です。確認先: ご家族、勤務先の年末調整ご担当。"
           : "2025年分は160万円です。",
       },
       {
         id: "kenpo", name: "健康保険の扶養", effect: profile === "student" ? "超えると親の扶養から外れる" : "超えると扶養から外れる", amount: profile === "student" ? 1500000 : 1300000, enabled: true,
         note: profile === "student"
-          ? "19〜22歳(配偶者を除く)の基準です。今後1年間の見込み収入で判定され、月額の基準もあります。"
-          : "今後1年間の見込み収入で判定され、月額(約10.8万円)の基準もあります。健保組合により扱いが異なる場合があります。",
+          ? "19〜22歳(配偶者を除く)の基準です。今後1年間の見込み収入で判定されます。確認先: 親御さんの勤務先(健康保険組合・協会けんぽ)。"
+          : "今後1年間の見込み収入で判定されます。健康保険組合により扱いが異なります。確認先: ご家族の勤務先(健康保険組合・協会けんぽ)。",
       },
     ];
     if (profile === "student") {
       list.push({
         id: "oya", name: "親の控除", effect: "超えると親の控除が段階的に減る", amount: after2026 ? 1590000 : 1500000, enabled: true,
-        note: "親の特定親族特別控除が満額でなくなるラインです。超えても段階的に減ります。",
+        note: "親の特定親族特別控除が満額でなくなるラインです。超えても段階的に減ります。確認先: ご家族、勤務先の年末調整ご担当。",
       });
     }
     return list;
@@ -266,6 +266,7 @@
     }
 
     container.innerHTML = `
+      <div class="wall-lead">表示する金額は一般的な目安です。扶養や税金の判断は、ご家族や勤務先などにご確認ください。</div>
       <div class="wall-card">
         <div class="wall-sub">${year}年 ・ ${isPayday ? "給料日ベース" : "勤務日ベース"} ・ ${cfg.profile === "student" ? "学生(19〜22歳)" : "学生以外"}</div>
         <div class="wall-income-label">${year}年の収入(見込み)</div>
@@ -278,7 +279,7 @@
 
       ${foldHtml("chart", "月ごとの収入グラフ", `${isPayday ? "給料が支払われる月" : "勤務した月"}で集計(万円)`, `<div class="wall-fold-card">${chartHtml(a, year, today)}</div>`)}
 
-      <div class="wall-foot">※ 目安です。税金や扶養の判定は、勤務先・学校・保険者などで確認してください。</div>
+      <div class="wall-foot">※ 表示する金額は一般的な目安です。実際の判定は、ご家族・勤務先・お住まいの自治体などにご確認ください。</div>
     `;
     container.querySelectorAll("[data-wallfold]").forEach((btn) => {
       btn.onclick = () => { foldOpen[btn.dataset.wallfold] = !foldOpen[btn.dataset.wallfold]; renderWallMain(); };
@@ -415,7 +416,7 @@
           <span class="chevron-icon" id="wall-set-chev">${ICON_CHEVRON_DOWN}</span>
         </button>
       <div class="wall-fold-body hidden" id="wall-set-body">
-      <div class="tmpl-hint" style="padding:12px 20px 8px">金額は2026年10月時点の目安です。制度が変わったときは、自分で直せます。</div>
+      <div class="tmpl-hint" style="padding:12px 20px 8px">金額は2026年10月時点の目安です。制度が変わったときは、ご自身で直せます。</div>
       <div class="list-pad">
         <div class="card pad-14">
           <div class="wall-set-label">あなたの区分</div>
@@ -440,7 +441,7 @@
         </div>
         <button class="rate-add-btn" id="wall-reset-btn" style="width:100%;margin:12px 0 0">壁の金額を初期値(2026年の目安)に戻す</button>
         <div class="wall-set-hint" style="margin-top:12px">
-          <b>社会保険(勤務先):</b> 2026年10月から、月額8.8万円(年収約106万円)の賃金要件はなくなりました。目安は「週20時間以上」などで、昼間の学生は原則対象外です。詳しくは勤務先へ。
+          <b>社会保険(勤務先):</b> 2026年10月から、月額8.8万円(年収約106万円)の賃金要件はなくなりました。現在の主な要件は「週20時間以上」「従業員51人以上の企業」で、昼間の学生は原則対象外です。企業の規模要件は2027年10月から段階的に広がります。確認先: アルバイト先。
         </div>
       </div>
       </div>
