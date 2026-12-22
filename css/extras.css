@@ -204,3 +204,11 @@ html, body { overscroll-behavior-y: contain; }
 .bn-text b { font-size: 14px; color: var(--brand-dark, #0B7F52); }
 .bn-btns { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
 @media (min-width: 1024px) { #home-content > .bn-card { grid-column: 1 / -1; margin: 0 0 12px; } }
+
+/* ==========================================================
+   見出しと大きな金額だけ、丸ゴシックにする
+   (本文は端末の標準フォントのまま。他のCSSより後に読み込むため、ここに置いています)
+   ========================================================== */
+.header-title, .brand-name, .hm-amount, .hm-payout-amt, .hc-tile b, .hc-ht .hm-n,
+.wall-income, .wall-card-title, .wall-set-head, .result-pay .amount,
+.disc-modal-title, .btn-primary { font-family: var(--font-display); }
