@@ -152,6 +152,10 @@
     return cfg.walls.filter((w) => w.enabled && w.amount > 0).sort((x, y) => x.amount - y.amount);
   }
 
+  // 説明文をタップで開く形にするか(元に戻したいときは false にするだけ)
+  const WALL_FOLD_NOTES = true;
+  const rowOpen = {}; // 開いている壁(画面を切り替えるまで覚えておく)
+
   function wallRowsHtml(a, walls, today, cfg, nextWall) {
     const when = cfg.basis === "payday" ? "給料" : "勤務";
     return walls.map((w) => {
@@ -170,15 +174,21 @@
         const hours = a.avgHourly && ratio >= 0.5 ? `(約${Math.round(remain / a.avgHourly).toLocaleString()}時間分)` : "";
         msg = `あと ${yen(remain)} ${hours}`;
       }
+      const hasDetail = WALL_FOLD_NOTES && (w.note || w.effect);
+      const isOpen = hasDetail && rowOpen[w.id];
+      const detail = hasDetail
+        ? `<div class="wall-detail">${w.note ? noteHtml(w.note) : `<div class="wall-set-hint wall-note"><div class="wall-note-line">${escapeHtml(w.effect)}</div></div>`}</div>`
+        : "";
       return `
-        <div class="wall-row wall-${st}${w === nextWall ? " wall-next" : ""}">
-          <div class="wall-row-top">
+        <div class="wall-row wall-${st}${w === nextWall ? " wall-next" : ""}${hasDetail ? " wall-foldable" : ""}${isOpen ? " open" : ""}">
+          <div class="wall-row-top"${hasDetail ? ` data-wall-row="${escapeHtml(w.id)}" role="button" tabindex="0" aria-expanded="${isOpen ? "true" : "false"}"` : ""}>
             <span class="wall-name">${escapeHtml(w.name)}${w === nextWall ? '<span class="wall-tag">いちばん近い</span>' : ""}</span>
-            <span class="wall-amount">${man(w.amount)}</span>
+            <span class="wall-amount">${man(w.amount)}${hasDetail ? '<span class="wall-chev" aria-hidden="true"></span>' : ""}</span>
           </div>
-          ${w.effect ? `<div class="wall-effect">${escapeHtml(w.effect)}</div>` : ""}
+          ${!WALL_FOLD_NOTES && w.effect ? `<div class="wall-effect">${escapeHtml(w.effect)}</div>` : ""}
           <div class="wall-bar"><div class="wall-bar-fill" style="width:${pct}%"></div></div>
           <div class="wall-msg">${msg}</div>
+          ${detail}
         </div>
       `;
     }).join("");
@@ -279,6 +289,17 @@
       ${foldHtml("chart", "月ごとの収入グラフ", `${isPayday ? "給料が支払われる月" : "勤務した月"}で集計(万円)`, `<div class="wall-fold-card">${chartHtml(a, year, today)}</div>`)}
 
     `;
+    // 壁をタップすると、説明と確認先が開く(画面全体は作り直さず、その行だけ開閉する)
+    container.querySelectorAll("[data-wall-row]").forEach((el) => {
+      const toggle = () => {
+        const id = el.dataset.wallRow;
+        rowOpen[id] = !rowOpen[id];
+        el.closest(".wall-row").classList.toggle("open", rowOpen[id]);
+        el.setAttribute("aria-expanded", rowOpen[id] ? "true" : "false");
+      };
+      el.onclick = toggle;
+      el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+    });
     container.querySelectorAll("[data-wallfold]").forEach((btn) => {
       btn.onclick = () => { foldOpen[btn.dataset.wallfold] = !foldOpen[btn.dataset.wallfold]; renderWallMain(); };
     });
@@ -312,7 +333,7 @@
             ${w.id.startsWith("c_") ? `<span class="icon-btn icon-btn-danger" data-wall-del="${w.id}">${ICON_TRASH}</span>` : ""}
           </div>
         </div>
-        ${w.note ? noteHtml(w.note) : ""}
+        ${w.note ? (WALL_FOLD_NOTES ? `<details class="wall-note-fold"><summary>説明と確認先を見る</summary>${noteHtml(w.note)}</details>` : noteHtml(w.note)) : ""}
       </div>
     `).join("");
 

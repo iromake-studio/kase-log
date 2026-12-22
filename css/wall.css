@@ -179,3 +179,19 @@
 .wall-lead-icon { flex-shrink: 0; display: flex; color: var(--brand-dark); margin-top: 1px; }
 .wall-lead-title { font-size: 13.5px; font-weight: 700; color: var(--brand-dark); line-height: 1.5; }
 .wall-lead-text { font-size: 12.5px; color: #3A3A3C; line-height: 1.65; margin-top: 2px; }
+
+/* ---- 壁の説明をタップで開く ---- */
+.wall-foldable .wall-row-top { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wall-foldable .wall-row-top:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+.wall-chev { display: inline-block; width: 7px; height: 7px; margin: 0 2px 2px 8px; border-right: 1.8px solid #8A8A8F; border-bottom: 1.8px solid #8A8A8F; transform: rotate(45deg); transition: transform .2s; vertical-align: middle; }
+.wall-foldable.open .wall-chev { transform: rotate(-135deg); margin-bottom: -2px; }
+.wall-detail { display: none; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #D1D1D6; }
+.wall-foldable.open .wall-detail { display: block; }
+.wall-detail .wall-set-hint { padding-left: 0; margin: 0; }
+.wall-note-fold { margin: 4px 0 0 0; }
+.wall-note-fold summary { cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 600; color: var(--brand-dark); padding: 4px 0; }
+.wall-note-fold summary::-webkit-details-marker { display: none; }
+.wall-note-fold summary::after { content: " ›"; }
+.wall-note-fold[open] summary::after { content: " ⌃"; }
+.wall-set-row .wall-note-fold { margin-left: 30px; }
+.wall-set-row .wall-note-fold .wall-set-hint { padding-left: 0; }
