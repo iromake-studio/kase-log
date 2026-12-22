@@ -173,3 +173,9 @@
 .wall-note-src b { display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 6px; background: var(--brand-tint-2); color: var(--brand-dark); font-size: 11px; font-weight: 600; }
 .wall-note-src { display: flex; align-items: baseline; gap: 8px; }
 .wall-note-src b { flex-shrink: 0; margin-right: 0; }
+
+/* 画面上部の注意書き(目安であることを、はっきり伝える) */
+.wall-lead { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin: 0 0 12px; background: var(--brand-tint-2); border: 1px solid var(--brand-border); border-left: 4px solid var(--brand); border-radius: 12px; }
+.wall-lead-icon { flex-shrink: 0; display: flex; color: var(--brand-dark); margin-top: 1px; }
+.wall-lead-title { font-size: 13.5px; font-weight: 700; color: var(--brand-dark); line-height: 1.5; }
+.wall-lead-text { font-size: 12.5px; color: #3A3A3C; line-height: 1.65; margin-top: 2px; }

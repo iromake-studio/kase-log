@@ -257,7 +257,13 @@
     }
 
     container.innerHTML = `
-      <div class="wall-lead">表示する金額は一般的な目安です。扶養や税金の判断は、ご家族や勤務先などにご確認ください。</div>
+      <div class="wall-lead" role="note">
+        <span class="wall-lead-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r="0.6" fill="currentColor"/></svg></span>
+        <div class="wall-lead-body">
+          <div class="wall-lead-title">表示する金額は、一般的な目安です</div>
+          <div class="wall-lead-text">実際の扶養や税金の判断は、ご家族・勤務先・お住まいの市区町村などにご確認ください。</div>
+        </div>
+      </div>
       <div class="wall-card">
         <div class="wall-income-head">
           <span class="wall-income-label">${year}年の収入(見込み)</span>
