@@ -10,7 +10,7 @@
 }
 .workplace-card > div:first-child { min-width: 0; flex: 1; }
 .workplace-name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.workplace-meta { font-size: 12px; color: #8E8E93; margin-top: 3px; }
+.workplace-meta { font-size: 13px; color: #6C6C70; margin-top: 3px; }
 .workplace-card-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; margin-left: 12px; }
 @media (min-width: 600px) {
   #workplace-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-items: start; }
@@ -31,28 +31,28 @@
   -webkit-tap-highlight-color: transparent;
 }
 .prem-row input { width: 20px; height: 20px; accent-color: var(--brand); flex-shrink: 0; }
-.prem-hint { font-size: 12px; color: #8E8E93; line-height: 1.6; margin-bottom: 4px; }
+.prem-hint { font-size: 13px; color: #6C6C70; line-height: 1.6; margin-bottom: 4px; }
 
 /* シフト追加画面: 割増分の内訳 */
-.result-premium { margin-top: 8px; font-size: 12px; color: #1A7A3E; font-weight: 600; }
+.result-premium { margin-top: 8px; font-size: 13px; color: #1A7A3E; font-weight: 600; }
 
 /* ---- 時給の履歴 (rate-history) ---- */
 .rh-card { padding: 4px 16px; }
 .rh-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid #E5E5EA; }
 .rh-row:last-child { border-bottom: none; }
 .rh-from { font-size: 14px; font-weight: 700; }
-.rh-sub { font-size: 11px; color: #8E8E93; margin-top: 2px; }
+.rh-sub { font-size: 12px; color: #6C6C70; margin-top: 2px; }
 .rh-wage { font-size: 14px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rh-tag {
   margin-left: 8px; font-size: 10px; font-weight: 800; color: #fff; background: var(--brand, #12A36A);
   border-radius: 5px; padding: 1px 6px; vertical-align: 1px;
 }
 .rh-now .rh-wage { color: var(--brand-dark, #0B7F52); }
-.rh-empty { padding: 14px 0; font-size: 13px; color: #8E8E93; }
-.rh-note { font-size: 12px; color: #636366; line-height: 1.7; margin-top: 10px; }
+.rh-empty { padding: 14px 0; font-size: 13px; color: #6C6C70; }
+.rh-note { font-size: 13px; color: #636366; line-height: 1.7; margin-top: 10px; }
 .rh-note b { color: #1C1C1E; }
 .rh-add { width: 100%; margin: 12px 0 0; }
-.rh-undo { display: block; margin: 8px auto 0; border: none; background: none; color: #8E8E93; font-size: 12px; font-family: inherit; text-decoration: underline; cursor: pointer; padding: 6px; }
+.rh-undo { display: block; margin: 8px auto 0; border: none; background: none; color: #6C6C70; font-size: 13px; font-family: inherit; text-decoration: underline; cursor: pointer; padding: 6px; }
 .rh-preview { font-size: 13px; color: var(--brand-dark, #0B7F52); font-weight: 600; margin-top: 8px; min-height: 18px; }
 .rh-preview:empty { min-height: 0; margin: 0; }
 
@@ -68,7 +68,7 @@
 .wd-swipe-del {
   position: absolute; top: 0; right: 0; bottom: 0; width: 88px; border: none; background: #FF3B30; color: #fff;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .wd-swipe-del:active { background: #E0332A; }
 /* 開いていないときは、赤いボタンを隠しておく(角から、はみ出して見えないように) */
@@ -80,10 +80,10 @@
 /* ---------- 開いた画面 ---------- */
 .wd-head {
   display: flex; justify-content: space-between; align-items: baseline;
-  padding: 16px 20px 6px; font-size: 12px; color: #8E8E93; letter-spacing: .3px;
+  padding: 16px 20px 6px; font-size: 13px; color: #6C6C70; letter-spacing: .3px;
 }
 .wd-head-rules { padding-bottom: 0; margin-top: 4px; }
-.wd-edit-hint { font-size: 12px; color: var(--brand-dark, #0B7F52); font-weight: 600; letter-spacing: 0; }
+.wd-edit-hint { font-size: 13px; color: var(--brand-dark, #0B7F52); font-weight: 600; letter-spacing: 0; }
 .wd-info {
   display: block; width: 100%; text-align: left; border: none; font-family: inherit; color: inherit; cursor: pointer;
   padding: 4px 16px; -webkit-tap-highlight-color: transparent; transition: background-color 0.12s ease;

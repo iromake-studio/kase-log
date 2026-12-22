@@ -11,8 +11,8 @@
 }
 .gd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .gd-h1 { font-size: 17px; font-weight: 800; color: var(--brand-dark, #0B7F52); }
-.gd-h2 { font-size: 12px; color: #636366; margin-top: 2px; }
-.gd-x { border: none; background: none; color: #8E8E93; font-size: 12px; font-family: inherit; cursor: pointer; padding: 4px 0 4px 8px; flex-shrink: 0; }
+.gd-h2 { font-size: 13px; color: #636366; margin-top: 2px; }
+.gd-x { border: none; background: none; color: #6C6C70; font-size: 13px; font-family: inherit; cursor: pointer; padding: 4px 0 4px 8px; flex-shrink: 0; }
 
 .gd-step { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid #E5E5EA; }
 .gd-mark {
@@ -22,7 +22,7 @@
 }
 .gd-body { flex: 1; min-width: 0; }
 .gd-title { font-size: 15px; font-weight: 700; color: #1C1C1E; }
-.gd-desc { font-size: 12px; color: #636366; line-height: 1.55; margin-top: 2px; }
+.gd-desc { font-size: 13px; color: #636366; line-height: 1.55; margin-top: 2px; }
 .gd-btn {
   flex-shrink: 0; height: 36px; padding: 0 14px; border: none; border-radius: 10px; cursor: pointer;
   background: var(--brand, #12A36A); color: #fff; font-size: 13px; font-weight: 700; font-family: inherit;
@@ -30,10 +30,10 @@
 }
 .gd-btn:active { background: var(--brand-dark, #0B7F52); }
 .gd-done .gd-mark { background: var(--brand, #12A36A); color: #fff; }
-.gd-done .gd-title { color: #8E8E93; text-decoration: line-through; text-decoration-color: #C7C7CC; }
+.gd-done .gd-title { color: #6C6C70; text-decoration: line-through; text-decoration-color: #C7C7CC; }
 .gd-done .gd-desc { display: none; }
 .gd-wait { opacity: 0.5; }
-.gd-foot { font-size: 12px; color: #8E8E93; line-height: 1.7; padding-top: 10px; }
+.gd-foot { font-size: 13px; color: #6C6C70; line-height: 1.7; padding-top: 10px; }
 .gd-link { border: none; background: none; padding: 0; font: inherit; color: var(--brand-dark, #0B7F52); text-decoration: underline; cursor: pointer; }
 
 /* かんたん登録 */
@@ -42,11 +42,11 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238E8E93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
 }
-.gd-hint { font-size: 12px; color: #8E8E93; line-height: 1.6; margin-top: 12px; }
-.gd-error { font-size: 12px; color: #D70015; font-weight: 600; min-height: 0; margin-top: 8px; }
+.gd-hint { font-size: 13px; color: #6C6C70; line-height: 1.6; margin-top: 12px; }
+.gd-error { font-size: 13px; color: #D70015; font-weight: 600; min-height: 0; margin-top: 8px; }
 .gd-error:empty { display: none; }
 
-.gd-opt { margin-left: 6px; font-size: 11px; color: #8E8E93; text-transform: none; }
+.gd-opt { margin-left: 6px; font-size: 12px; color: #6C6C70; text-transform: none; }
 .gd-night { margin: 12px 0 0; }
 .gd-done-mark {
   width: 48px; height: 48px; margin: 6px auto 10px; border-radius: 50%; background: var(--brand, #12A36A);
@@ -97,12 +97,12 @@
 }
 .nw-banner:active { background: var(--brand-border, #B7E4CD); }
 .nw-tag {
-  flex-shrink: 0; font-size: 11px; font-weight: 800; color: #fff; background: var(--brand, #12A36A);
+  flex-shrink: 0; font-size: 12px; font-weight: 800; color: #fff; background: var(--brand, #12A36A);
   border-radius: 6px; padding: 2px 7px;
 }
 .nw-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: #1C1C1E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nw-more { flex-shrink: 0; font-size: 11px; color: #636366; }
-.nw-chev { flex-shrink: 0; color: #8E8E93; font-size: 16px; }
+.nw-more { flex-shrink: 0; font-size: 12px; color: #636366; }
+.nw-chev { flex-shrink: 0; color: #6C6C70; font-size: 16px; }
 .nw-important { background: #FFF6E8; }
 .nw-important:active { background: #FFE9C7; }
 .nw-important .nw-tag { background: #FF9500; }
@@ -115,7 +115,7 @@
 .nw-item-head { display: flex; align-items: center; gap: 8px; }
 .nw-item-important:active { background: #FFE9C7; }
 .nw-new { font-size: 10px; font-weight: 800; color: #fff; background: #FF3B30; border-radius: 5px; padding: 1px 6px; }
-.nw-date { font-size: 12px; color: #8E8E93; }
+.nw-date { font-size: 13px; color: #6C6C70; }
 .nw-item-title { font-size: 15px; font-weight: 700; margin-top: 4px; line-height: 1.5; }
 .nw-item-preview {
   font-size: 13px; color: #636366; line-height: 1.6; margin-top: 3px; overflow-wrap: anywhere;
@@ -129,7 +129,7 @@
 .nw-detail-body a { color: var(--brand-dark, #0B7F52); text-decoration: underline; word-break: break-all; }
 .nw-detail-important { background: #FFF6E8; border-left: 4px solid #FF9500; border-radius: 10px; padding: 12px; }
 .nw-item-important { background: #FFF6E8; border-left: 4px solid #FF9500; border-radius: 10px; padding: 12px; margin: 6px 0; border-bottom: none; }
-.nw-empty { padding: 20px 0; text-align: center; color: #8E8E93; font-size: 14px; }
+.nw-empty { padding: 20px 0; text-align: center; color: #6C6C70; font-size: 14px; }
 
 @media (min-width: 1024px) {
   #home-content > .nw-banner { grid-column: 1 / -1; width: 100%; margin: 0 0 12px; }
@@ -151,7 +151,7 @@
 .nw-bell:active { background: var(--brand-border, #B7E4CD); }
 .nw-badge {
   position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px;
-  border-radius: 9px; background: #FF3B30; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px;
+  border-radius: 9px; background: #FF3B30; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px;
   text-align: center; box-shadow: 0 0 0 2px #fff;
 }
 
@@ -163,7 +163,7 @@
 
 /* 本文の飾り(太字・下線・マーカー) */
 .nw-detail-body strong { font-weight: 800; color: #1C1C1E; }
-.nw-detail-body s { color: #8E8E93; }
+.nw-detail-body s { color: #6C6C70; }
 
 /* 引っ張って更新(pull-refresh.js 用) */
 /* ブラウザ標準の「引っ張って更新」と重ならないようにする */

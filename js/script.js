@@ -467,7 +467,7 @@ function renderDayModalList() {
       <div class="day-shift-item">
         <div class="day-shift-info">
           <div style="font-weight:600">${escapeHtml(wp ? wp.name : "―")}</div>
-          <div style="color:#8E8E93">${s.start}〜${s.end} ・ ${r ? yen(r.pay) : "―"}</div>
+          <div style="color:#6C6C70">${s.start}〜${s.end} ・ ${r ? yen(r.pay) : "―"}</div>
         </div>
         <div class="day-shift-actions">
           <span class="icon-btn" data-day-edit="${s.id}">${ICON_EDIT}</span>
@@ -1099,7 +1099,7 @@ function renderTemplateList() {
         <div class="day-shift-item">
           <div class="day-shift-info">
             <div style="font-weight:600">${escapeHtml(t.name)}</div>
-            <div style="color:#8E8E93">${wp ? escapeHtml(wp.name) : "―"} ・ ${t.start}〜${t.end}</div>
+            <div style="color:#6C6C70">${wp ? escapeHtml(wp.name) : "―"} ・ ${t.start}〜${t.end}</div>
           </div>
           <div class="day-shift-actions">
             <span class="icon-btn" data-tmpl-edit="${t.id}">${ICON_EDIT}</span>
@@ -1304,4 +1304,4 @@ function init() {
   switchTab("home");
 }
 
-document.addEventListener("DOMContentLoaded", init);
+document.addEventListener("DOMContentLoaded", init);

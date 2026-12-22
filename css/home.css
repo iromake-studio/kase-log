@@ -5,10 +5,10 @@
 
 /* ---- 月の切り替え行(スマホ・PC共通) ---- */
 #home-content { touch-action: pan-y; }
-.home-month { padding: 0 20px 4px; font-size: 13px; color: #8E8E93; }
+.home-month { padding: 0 20px 4px; font-size: 13px; color: #6C6C70; }
 .home-month-row { display: flex; justify-content: space-between; align-items: center; padding: 28px 20px 4px 20px; }
 .home-month-row .home-month { padding: 0; }
-.month-segment .segment-btn { height: 32px; font-size: 12px; padding: 0 14px; flex: none; }
+.month-segment .segment-btn { height: 32px; font-size: 13px; padding: 0 14px; flex: none; }
 .hm-payout-amt .amt-yen { font-size: 0.6em; }
 
 /* ---- PC: 2列のレイアウト ---- */
@@ -28,7 +28,7 @@
 .hm-label { font-size: 13px; color: #636366; }
 .hm-amount { font-size: 40px; font-weight: 700; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; word-break: keep-all; }
 .hm-toggle {
-  border: none; background: none; color: var(--brand-dark); font-size: 12px; font-family: inherit;
+  border: none; background: none; color: var(--brand-dark); font-size: 13px; font-family: inherit;
   cursor: pointer; padding: 6px 0 6px 8px; -webkit-tap-highlight-color: transparent;
 }
 .hm-breakdown { margin-top: 10px; border-top: 0.5px solid #E5E5EA; }
@@ -49,14 +49,14 @@
 .hm-side:empty { display: none; }
 
 .hm-payout { background: #fff; border-radius: 14px; padding: 10px 16px 8px; }
-.hm-payout-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #8E8E93; }
+.hm-payout-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #6C6C70; }
 .hm-po + .hm-po { border-top: 0.5px solid #E5E5EA; }
 .hm-payout-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0 4px; }
 .hm-payout-l { min-width: 0; flex: 1; }
 .hm-payout-date { font-size: 15px; font-weight: 700; }
-.hm-payout-wp { font-size: 12px; color: #8E8E93; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-payout-wp { font-size: 13px; color: #6C6C70; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hm-payout-amt { font-size: 18px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hm-payout-period { font-size: 11px; color: #8E8E93; padding-bottom: 6px; }
+.hm-payout-period { font-size: 12px; color: #6C6C70; padding-bottom: 6px; }
 
 /* 年収の壁の注意(wall.js v2.1 と対): 1行目=壁の名前、2行目=あと◯円 */
 
@@ -105,7 +105,7 @@
 /* ---- ホームの「今日まで」表示と2色の目標バー (home-tidy.css の一番下に追加) ---- */
 
 /* 「予定込み」の小さな印 */
-.hm-tag { font-size: 11px; margin-left: 6px; background: rgba(255, 255, 255, 0.22); border-radius: 6px; padding: 1px 7px; }
+.hm-tag { font-size: 12px; margin-left: 6px; background: rgba(255, 255, 255, 0.22); border-radius: 6px; padding: 1px 7px; }
 
 /* 「今日まで ¥68,000」の1行 */
 
@@ -119,9 +119,9 @@
 .hm-card.hc-card { padding: 18px 20px 16px; }
 .hc-card .hc-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 2px; }
 .hc-card .hc-row .hm-amount { margin-top: 0; min-width: 0; font-size: clamp(32px, 11.5vw, 44px); }
-.hc-ht { flex: none; text-align: right; font-size: 12px; line-height: 1.55; padding-bottom: 6px; white-space: nowrap; color: rgba(255, 255, 255, 0.93); }
+.hc-ht { flex: none; text-align: right; font-size: 13px; line-height: 1.55; padding-bottom: 6px; white-space: nowrap; color: rgba(255, 255, 255, 0.93); }
 .hc-ht .hm-n { font-size: 17px; color: #fff; }
-.hc-bd { display: block; margin-top: 2px; padding: 4px 0; font-size: 12px; border: none; background: none; font-family: inherit; color: #fff; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hc-bd { display: block; margin-top: 2px; padding: 4px 0; font-size: 13px; border: none; background: none; font-family: inherit; color: #fff; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .hc-card .hm-breakdown { margin-top: 6px; }
 
 /* ---- 目標: バー + 今の稼ぎ / 目標 ---- */
@@ -144,10 +144,10 @@
   transition: transform 0.12s ease;
 }
 .hc-tile:active { transform: scale(0.98); }
-.hc-tile small { display: flex; justify-content: space-between; width: 100%; font-size: 11.5px; color: #8E8E93; }
+.hc-tile small { display: flex; justify-content: space-between; width: 100%; font-size: 12px; color: #6C6C70; }
 .hc-tile small em { font-style: normal; color: var(--brand-dark); }
 .hc-tile b { display: block; font-size: 19px; font-weight: 800; margin-top: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hc-tile .hc-s { display: block; width: 100%; font-size: 11.5px; color: #636366; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-tile .hc-s { display: block; width: 100%; font-size: 12px; color: #636366; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hc-wbar { width: 100%; height: 4px; border-radius: 2px; background: #E5E5EA; margin-top: auto; overflow: hidden; }
 .hc-wall .hc-s { margin-bottom: 8px; }
 .hc-wbar i { display: block; height: 100%; background: var(--brand); border-radius: 2px; }
