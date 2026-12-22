@@ -17,25 +17,25 @@
     const list = [
       {
         id: "juminzei", name: "住民税", effect: "超えると住民税がかかる(翌年度から)", amount: 1100000, enabled: true,
-        note: "東京23区など1級地・扶養なしの目安です。お住まいの自治体で変わります。課税は翌年度で、2026年分の収入は基準が上がる見込みです。確認先: お住まいの市区町村。",
+        note: "この金額を超えると、住民税がかかります。課税されるのは翌年度です。\n東京23区など1級地・扶養なしの場合の目安で、お住まいの自治体によって変わります。2026年分の収入は、基準が上がる見込みです。\n確認先: お住まいの市区町村",
       },
       {
         id: "shotokuzei", name: "所得税", effect: "超えると所得税がかかる", amount: after2026 ? 1780000 : 1600000, enabled: true,
         note: after2026
-          ? "178万円は2026・2027年分の特例で、2028年分からは168万円になる予定です。確認先: ご家族、勤務先の年末調整ご担当。"
+          ? "この金額を超えると、所得税がかかります。\n178万円は2026・2027年分の特例で、2028年分からは168万円になる予定です。\n確認先: ご家族、勤務先の年末調整のご担当"
           : "2025年分は160万円です。",
       },
       {
         id: "kenpo", name: "健康保険の扶養", effect: profile === "student" ? "超えると親の扶養から外れる" : "超えると扶養から外れる", amount: profile === "student" ? 1500000 : 1300000, enabled: true,
         note: profile === "student"
-          ? "19〜22歳(配偶者を除く)の基準です。今後1年間の見込み収入で判定されます。確認先: 親御さんの勤務先(健康保険組合・協会けんぽ)。"
-          : "今後1年間の見込み収入で判定されます。健康保険組合により扱いが異なります。確認先: ご家族の勤務先(健康保険組合・協会けんぽ)。",
+          ? "親御さんの健康保険の扶養に入れる上限の目安です(19〜22歳)。超えると扶養から外れ、ご自身で保険に加入します。\n今後1年間の見込み収入で判定されます。\n確認先: 親御さんの勤務先(健康保険組合・協会けんぽ)"
+          : "ご家族の健康保険の扶養に入れる上限の目安です。超えると扶養から外れ、ご自身で保険に加入します。\n今後1年間の見込み収入で判定され、健康保険組合によって扱いが異なります。\n確認先: ご家族の勤務先(健康保険組合・協会けんぽ)",
       },
     ];
     if (profile === "student") {
       list.push({
         id: "oya", name: "親の控除", effect: "超えると親の控除が段階的に減る", amount: after2026 ? 1590000 : 1500000, enabled: true,
-        note: "親の特定親族特別控除が満額でなくなるラインです。超えても段階的に減ります。確認先: ご家族、勤務先の年末調整ご担当。",
+        note: "この金額を超えると、親御さんの税金の控除(特定親族特別控除)が満額ではなくなります。一度に無くなるのではなく、収入に応じて段階的に減ります。\n確認先: ご家族、勤務先の年末調整のご担当",
       });
     }
     return list;
@@ -306,7 +306,7 @@
             ${w.id.startsWith("c_") ? `<span class="icon-btn icon-btn-danger" data-wall-del="${w.id}">${ICON_TRASH}</span>` : ""}
           </div>
         </div>
-        ${w.note ? `<div class="wall-set-hint">${escapeHtml(w.note)}</div>` : ""}
+        ${w.note ? noteHtml(w.note) : ""}
       </div>
     `).join("");
 
@@ -332,6 +332,14 @@
         });
       };
     });
+  }
+
+  // 注記を行ごとに分ける(「確認先」は、別の行にして目立たせる)
+  function noteHtml(note) {
+    return `<div class="wall-set-hint wall-note">${String(note).split("\n").map((line) => {
+      const m = line.match(/^確認先: (.*)$/);
+      return m ? `<div class="wall-note-src"><b>確認先</b>${escapeHtml(m[1])}</div>` : `<div class="wall-note-line">${escapeHtml(line)}</div>`;
+    }).join("")}</div>`;
   }
 
   function wireSettings() {
@@ -439,12 +447,15 @@
 
         <div class="card pad-14 wall-info" style="margin-top:16px">
           <div class="wall-set-head" style="margin:0 0 6px">社会保険(勤務先)について</div>
-          <div class="wall-set-hint">
-            2026年10月から、月額8.8万円(年収約106万円)の賃金要件はなくなりました。現在の主な要件は、次のとおりです。<br>
-            ・週の所定労働時間が20時間以上<br>
-            ・従業員51人以上の企業(2027年10月から拡大)<br>
-            ・昼間の学生は、原則対象外<br>
-            確認先: アルバイト先
+          <div class="wall-set-hint wall-note">
+            <div class="wall-note-line">2026年10月から、「月額8.8万円(年収約106万円)以上」という条件はなくなりました。</div>
+            <div class="wall-note-line">勤務先の社会保険に入るのは、次のすべてに当てはまる場合です。</div>
+            <ul class="wall-note-list">
+              <li>週の所定労働時間が20時間以上</li>
+              <li>従業員51人以上の企業(2027年10月から、対象が順に広がります)</li>
+              <li>昼間の学生ではない</li>
+            </ul>
+            <div class="wall-note-src"><b>確認先</b>アルバイト先</div>
           </div>
         </div>
 
@@ -501,4 +512,4 @@
   };
 
   document.addEventListener("DOMContentLoaded", injectScreenAndTab);
-})();
+})();
