@@ -268,7 +268,7 @@
 
     container.innerHTML = `
       <div class="wall-lead" role="note">
-        <span class="wall-lead-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r="0.6" fill="currentColor"/></svg></span>
+        <span class="wall-lead-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17.3" r="0.7" fill="currentColor"/></svg></span>
         <div class="wall-lead-body">
           <div class="wall-lead-title">表示する金額は、一般的な目安です</div>
           <div class="wall-lead-text">実際の扶養や税金の判断は、ご家族・勤務先・お住まいの市区町村などにご確認ください。</div>
