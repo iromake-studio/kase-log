@@ -484,3 +484,9 @@
     return r;
   };
 })();
+
+// 読み込み直したとき、開いていたタブに戻す(「年収の壁」の画面は、ここまでの処理で作られるため、最後に行う)
+document.addEventListener("DOMContentLoaded", () => {
+  const tab = restoreTab();
+  if (tab !== state.tab) switchTab(tab);
+});

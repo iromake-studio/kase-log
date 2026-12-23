@@ -259,8 +259,22 @@ function load() {
 }
 
 // ---------- tab navigation ----------
+// ページを読み込み直したとき、開いていたタブのままにする(このタブを閉じるまで覚えておく)
+// 入力途中になりやすい「追加」と、勤務先に紐づく「時給」画面は覚えない
+const REMEMBER_TABS = ["home", "history", "wall", "workplaces", "settings"];
+function rememberTab(tab) {
+  try { if (REMEMBER_TABS.includes(tab)) sessionStorage.setItem("kase_tab", tab); } catch (e) {}
+}
+// 読み込み直す前に開いていたタブ(起動した直後に、いちど読み取っておく)
+let savedTab = null;
+try { savedTab = sessionStorage.getItem("kase_tab"); } catch (e) {}
+function restoreTab() {
+  return REMEMBER_TABS.includes(savedTab) && document.getElementById(`screen-${savedTab}`) ? savedTab : "home";
+}
+
 function switchTab(tab, keepEditing) {
   state.tab = tab;
+  rememberTab(tab);
   if (!keepEditing) state.editingShiftId = null;
   if (tab === "add") state.addFresh = !keepEditing;
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
@@ -1301,7 +1315,7 @@ function init() {
     }).observe(overlay, { attributes: true, attributeFilter: ["class"] });
   });
 
-  switchTab("home");
+  switchTab(restoreTab());
 }
 
 document.addEventListener("DOMContentLoaded", init);
