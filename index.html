@@ -256,25 +256,27 @@
       <button type="button" class="st-fold-head" aria-expanded="false">
         <span class="st-fold-text">
           <span class="st-fold-title">詳細設定</span>
-          <span class="st-fold-sub">祝日・曜日の区分</span>
+          <span class="st-fold-sub">曜日の区分・独自の休日</span>
         </span>
         <span class="chevron-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
       </button>
       <div class="st-fold-body hidden">
-        <div class="section-label">祝日設定</div>
-        <div class="tmpl-hint" style="padding:0 20px 8px">日本の祝日は自動で登録されます。不要な日の削除や、独自の休みの追加もできます。</div>
+        <div class="section-label">曜日の区分</div>
+        <div class="tmpl-hint" style="padding:0 20px 8px">オンにした曜日は、祝日と同じ「休日の時給」で計算されます。<br>例: 土曜をオンにすると、土曜の勤務は休日の時給になります。</div>
+        <div class="weekday-picker" id="dow-group-picker" style="padding:0 20px 4px"></div>
+        <div class="tmpl-hint" id="dow-group-summary" style="padding:4px 20px 8px"></div>
+
+        <div class="section-label">独自の休日</div>
+        <div class="tmpl-hint" style="padding:0 20px 8px">国の祝日ではないけれど、バイト先で休日の時給になる日を追加できます。追加した日の勤務は、休日の時給で計算されます。<br>例: 年末年始(12/29〜1/3)、お盆<br>※ すべてのバイト先に共通で反映されます。</div>
         <div class="list-pad">
           <div class="card" id="holiday-list"></div>
           <div class="holiday-add-row">
             <input type="date" id="holiday-input">
             <button id="holiday-add-btn" class="btn-small">追加</button>
           </div>
+          <div class="tmpl-hint hidden" id="holiday-msg" style="padding:6px 4px 0"></div>
         </div>
-
-        <div class="section-label">曜日の区分</div>
-        <div class="tmpl-hint" style="padding:0 20px 8px">オンにした曜日は、休日(祝日)と同じ時給ルールになります。</div>
-        <div class="weekday-picker" id="dow-group-picker" style="padding:0 20px 4px"></div>
-        <div class="tmpl-hint" id="dow-group-summary" style="padding:4px 20px 8px"></div>
+        <div class="tmpl-hint" style="padding:10px 20px 8px">日本の祝日は、アプリが自動で反映します。設定は必要ありません。</div>
       </div>
     </div>
 
@@ -421,4 +423,4 @@
 <script src="js/features/extras.js"></script>
 <script src="js/features/settings.js"></script>
 </body>
-</html>
+</html>

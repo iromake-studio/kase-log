@@ -235,15 +235,6 @@ select.row-input {
 .holiday-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 0.5px solid #E5E5EA; font-size: 14px; }
 .holiday-row:last-child { border-bottom: none; }
 .holiday-name { color: #6C6C70; font-size: 13px; margin-left: 8px; }
-.holiday-year-header {
-  display: flex; justify-content: space-between; align-items: center; padding: 13px 16px;
-  border-bottom: 0.5px solid #E5E5EA; font-size: 14px; font-weight: 600; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.holiday-year-header:active { background: #F2F2F7; }
-.holiday-year-header.no-toggle { cursor: default; color: #6C6C70; font-weight: 500; font-size: 13px; text-transform: uppercase; letter-spacing: .3px; }
-.holiday-year-header.no-toggle:active { background: transparent; }
-.holiday-year-body .holiday-row { padding-left: 16px; }
 .holiday-add-row { display: flex; gap: 8px; margin-top: 10px; }
 .holiday-add-row input { flex: 1; height: 44px; border-radius: 10px; padding: 0 10px; font-size: 14px; text-align: center; }
 

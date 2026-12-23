@@ -149,18 +149,17 @@ function japanHolidayName(dateStr) {
   return hit ? hit.name : "";
 }
 
-// auto-add Japanese public holidays for nearby years, once per year (won't re-add a date the user deleted)
+// auto-add Japanese public holidays for nearby years (missing ones are always filled in)
 function ensureJapanHolidays() {
   const thisYear = new Date().getFullYear();
   const targetYears = [thisYear - 1, thisYear, thisYear + 1, thisYear + 2];
   let changed = false;
   targetYears.forEach((year) => {
-    if (state.autoHolidayYears.includes(year)) return;
+    // 国の祝日はアプリが管理するため、足りない日があれば毎回補う
     getJapanHolidays(year).forEach((h) => {
-      if (!state.holidays.includes(h.date)) state.holidays.push(h.date);
+      if (!state.holidays.includes(h.date)) { state.holidays.push(h.date); changed = true; }
     });
-    state.autoHolidayYears.push(year);
-    changed = true;
+    if (!state.autoHolidayYears.includes(year)) { state.autoHolidayYears.push(year); changed = true; }
   });
   if (changed) state.holidays.sort();
   return changed;
@@ -1004,13 +1003,17 @@ function renderSettings() {
   renderHolidayList();
   document.getElementById("holiday-add-btn").onclick = () => {
     const val = document.getElementById("holiday-input").value;
-    if (val && !state.holidays.includes(val)) {
-      state.holidays.push(val);
-      state.holidays.sort();
-      document.getElementById("holiday-input").value = "";
-      save();
-      renderHolidayList();
-    }
+    const msg = document.getElementById("holiday-msg");
+    const say = (text) => { msg.textContent = text; msg.classList.toggle("hidden", !text); };
+    say("");
+    if (!val) return;
+    if (japanHolidayName(val)) { say("その日は国の祝日なので、自動で休日になります。"); document.getElementById("holiday-input").value = ""; return; }
+    if (state.holidays.includes(val)) { say("その日は、すでに追加されています。"); return; }
+    state.holidays.push(val);
+    state.holidays.sort();
+    document.getElementById("holiday-input").value = "";
+    save();
+    renderHolidayList();
   };
   renderDowGroupPicker();
   renderTemplateList();
@@ -1035,7 +1038,6 @@ function renderDowGroupPicker() {
     `平日: ${weekdayGroupLabel()} ／ 休日: ${holidayGroupLabel()}`;
 }
 
-let expandedHolidayYears = new Set();
 
 function holidayRowHtml(dateStr, name) {
   return `
@@ -1048,48 +1050,13 @@ function holidayRowHtml(dateStr, name) {
 
 function renderHolidayList() {
   const container = document.getElementById("holiday-list");
-  if (state.holidays.length === 0) {
-    container.innerHTML = `<div class="rate-empty">祝日が登録されていません</div>`;
+  // 国の祝日はアプリが管理するため、ここには「自分で追加した日」だけを表示する
+  const custom = state.holidays.filter((h) => !japanHolidayName(h)).sort();
+  if (custom.length === 0) {
+    container.innerHTML = `<div class="rate-empty">追加した日はありません</div>`;
     return;
   }
-
-  const byYear = {}; // auto-recognized Japanese holidays, grouped by year
-  const custom = []; // dates the user added that aren't a recognized Japanese holiday
-  [...state.holidays].sort().forEach((h) => {
-    const name = japanHolidayName(h);
-    if (name) (byYear[h.slice(0, 4)] = byYear[h.slice(0, 4)] || []).push({ date: h, name });
-    else custom.push(h);
-  });
-
-  const years = Object.keys(byYear).sort();
-  const yearGroupsHtml = years.map((year) => {
-    const open = expandedHolidayYears.has(year);
-    return `
-      <div class="holiday-year-header" data-year-toggle="${year}">
-        <span>${year}年の祝日（${byYear[year].length}件）</span>
-        <span class="chevron-icon ${open ? "open" : ""}">${ICON_CHEVRON_DOWN}</span>
-      </div>
-      <div class="holiday-year-body ${open ? "" : "hidden"}">
-        ${byYear[year].map((h) => holidayRowHtml(h.date, h.name)).join("")}
-      </div>
-    `;
-  }).join("");
-
-  const customHtml = custom.length > 0
-    ? `<div class="holiday-year-header no-toggle"><span>追加した祝日（${custom.length}件）</span></div>` +
-      custom.map((d) => holidayRowHtml(d, "")).join("")
-    : "";
-
-  container.innerHTML = yearGroupsHtml + customHtml;
-
-  container.querySelectorAll("[data-year-toggle]").forEach((el) => {
-    el.onclick = () => {
-      const year = el.dataset.yearToggle;
-      if (expandedHolidayYears.has(year)) expandedHolidayYears.delete(year);
-      else expandedHolidayYears.add(year);
-      renderHolidayList();
-    };
-  });
+  container.innerHTML = custom.map((d) => holidayRowHtml(d, "")).join("");
   container.querySelectorAll("[data-del-holiday]").forEach((el) => {
     el.onclick = () => {
       state.holidays = state.holidays.filter((h) => h !== el.dataset.delHoliday);
