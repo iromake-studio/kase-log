@@ -101,7 +101,7 @@ body {
   flex: 1; height: 36px; border-radius: 10px; border: 0.5px solid #D1D1D6; background: #fff;
   color: #3A3A3C; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
 }
-.segment-btn.active { border: 1.5px solid var(--brand); background: var(--brand-tint); color: var(--brand-dark); }
+.segment-btn.active { border: 1.5px solid var(--brand); background: var(--brand-tint-strong); color: var(--brand-dark); }
 .view-segment { gap: 6px; }
 .view-segment .segment-btn { height: 30px; font-size: 13px; padding: 0 10px; flex: none; }
 .daterule-segment { margin-top: 8px; }
@@ -111,7 +111,7 @@ body {
   flex: 1; min-width: 0; padding: 0; height: 36px; border-radius: 10px; border: 0.5px solid #D1D1D6;
   background: #fff; font-size: 13px; font-weight: 600; color: #3A3A3C; cursor: pointer; font-family: inherit;
 }
-.weekday-btn.active { border: 1.5px solid var(--brand); background: var(--brand-tint); color: var(--brand-dark); }
+.weekday-btn.active { border: 1.5px solid var(--brand); background: var(--brand-tint-strong); color: var(--brand-dark); }
 
 /* ---------- 入力欄(行の中・ポップアップの中で共通の見た目) ---------- */
 input[type="date"], input[type="time"], input[type="number"], input[type="text"], select {

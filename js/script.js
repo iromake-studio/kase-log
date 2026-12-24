@@ -14,7 +14,7 @@ let state = {
   shifts: [],
   monthlyGoal: 80000,
   holidays: [], // 国の祝日(アプリが自動で管理する)
-  customHolidays: [], // 独自の休日 {id, date, name, wpIds: 空ならすべての勤務先}
+  customHolidays: [], // 独自の休日 {id, date(開始日), endDate(終了日・1日だけなら空), name, wpIds: 空ならすべての勤務先}
   editingShiftId: null,
   activeWorkplaceId: null,
   editingRate: null, // null | "new" | rate object (working copy)
@@ -62,7 +62,7 @@ function fmtDate(dateStr) {
 }
 // 独自の休日が、その日・その勤務先に当てはまるか(wpId が null のときは「すべての勤務先」が対象のものだけ)
 function customHolidayApplies(dateStr, wpId) {
-  return state.customHolidays.some((h) => h.date === dateStr && (!h.wpIds.length || (!!wpId && h.wpIds.includes(wpId))));
+  return state.customHolidays.some((h) => h.date <= dateStr && dateStr <= (h.endDate || h.date) && (!h.wpIds.length || (!!wpId && h.wpIds.includes(wpId))));
 }
 function getDayType(dateStr, holidays, wpId) {
   const d = new Date(dateStr + "T00:00:00");
@@ -254,7 +254,7 @@ function load() {
       if (Array.isArray(parsed.customHolidays)) {
         state.customHolidays = parsed.customHolidays
           .filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date))
-          .map((h) => ({ id: h.id || `h_${h.date}`, date: h.date, name: h.name || "", wpIds: Array.isArray(h.wpIds) ? h.wpIds : [] }));
+          .map((h) => ({ id: h.id || `h_${h.date}`, date: h.date, endDate: /^\d{4}-\d{2}-\d{2}$/.test(h.endDate || "") && h.endDate > h.date ? h.endDate : "", name: h.name || "", wpIds: Array.isArray(h.wpIds) ? h.wpIds : [] }));
       }
       if (Array.isArray(parsed.templates)) state.templates = parsed.templates;
       if (Array.isArray(parsed.holidayWeekdays)) state.holidayWeekdays = new Set(parsed.holidayWeekdays);
@@ -275,7 +275,7 @@ function migrateCustomHolidays() {
   if (old.length === 0) return;
   old.forEach((d) => {
     if (!state.customHolidays.some((h) => h.date === d && !h.wpIds.length)) {
-      state.customHolidays.push({ id: `h_${d}`, date: d, name: "", wpIds: [] });
+      state.customHolidays.push({ id: `h_${d}`, date: d, endDate: "", name: "", wpIds: [] });
     }
   });
   state.holidays = state.holidays.filter((h) => !!japanHolidayName(h));
@@ -1032,15 +1032,20 @@ function renderSettings() {
     const msg = document.getElementById("holiday-msg");
     const say = (text) => { msg.textContent = text; msg.classList.toggle("hidden", !text); };
     const val = dateEl.value;
+    const endEl = document.getElementById("holiday-end");
+    const endVal = endEl.value && endEl.value !== val ? endEl.value : "";
     say("");
-    if (!val) { say("日付を選んでください。"); return; }
-    if (japanHolidayName(val)) { say("その日は国の祝日なので、自動で休日になります。"); return; }
+    if (!val) { say("開始日を選んでください。"); return; }
+    if (endVal && endVal < val) { say("終了日は、開始日より後の日にしてください。"); return; }
+    if (endVal && (new Date(endVal) - new Date(val)) / 86400000 > 60) { say("期間は、60日以内にしてください。"); return; }
+    if (!endVal && japanHolidayName(val)) { say("その日は国の祝日なので、自動で休日になります。"); return; }
     const wpIds = state.workplaces.filter((w) => holidayTargets.has(w.id)).map((w) => w.id);
     const key = (ids) => [...ids].sort().join(",");
-    if (state.customHolidays.some((h) => h.date === val && key(h.wpIds) === key(wpIds))) { say("その日は、同じ勤務先で、すでに追加されています。"); return; }
-    state.customHolidays.push({ id: `h_${Date.now()}`, date: val, name: nameEl.value.trim().slice(0, 20), wpIds });
+    if (state.customHolidays.some((h) => h.date === val && (h.endDate || "") === endVal && key(h.wpIds) === key(wpIds))) { say("同じ日・同じ勤務先で、すでに追加されています。"); return; }
+    state.customHolidays.push({ id: `h_${Date.now()}`, date: val, endDate: endVal, name: nameEl.value.trim().slice(0, 20), wpIds });
     state.customHolidays.sort((a, b) => a.date.localeCompare(b.date));
     dateEl.value = "";
+    endEl.value = "";
     nameEl.value = "";
     save();
     renderHolidayList();
@@ -1082,7 +1087,7 @@ function holidayRowHtml(h) {
   return `
     <div class="holiday-row">
       <div class="holiday-main">
-        <span>${h.date}${h.name ? `<span class="holiday-name">${escapeHtml(h.name)}</span>` : ""}</span>
+        <span>${h.date}${h.endDate ? ` 〜 ${h.endDate}` : ""}${h.name ? `<span class="holiday-name">${escapeHtml(h.name)}</span>` : ""}</span>
         <span class="holiday-target">${holidayTargetLabel(h)}</span>
       </div>
       <span class="icon-btn icon-btn-danger" data-del-holiday="${h.id}">${ICON_TRASH}</span>
