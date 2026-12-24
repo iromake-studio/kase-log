@@ -1041,14 +1041,16 @@ function renderSettings() {
     if (!endVal && japanHolidayName(val)) { say("その日は国の祝日なので、自動で休日になります。"); return; }
     const wpIds = state.workplaces.filter((w) => holidayTargets.has(w.id)).map((w) => w.id);
     const key = (ids) => [...ids].sort().join(",");
-    if (state.customHolidays.some((h) => h.date === val && (h.endDate || "") === endVal && key(h.wpIds) === key(wpIds))) { say("同じ日・同じ勤務先で、すでに追加されています。"); return; }
-    state.customHolidays.push({ id: `h_${Date.now()}`, date: val, endDate: endVal, name: nameEl.value.trim().slice(0, 20), wpIds });
+    if (state.customHolidays.some((h) => h.id !== editingHolidayId && h.date === val && (h.endDate || "") === endVal && key(h.wpIds) === key(wpIds))) { say("同じ日・同じ勤務先で、すでに追加されています。"); return; }
+    const entry = { id: editingHolidayId || `h_${Date.now()}`, date: val, endDate: endVal, name: nameEl.value.trim().slice(0, 20), wpIds };
+    if (editingHolidayId) state.customHolidays = state.customHolidays.map((h) => (h.id === editingHolidayId ? entry : h));
+    else state.customHolidays.push(entry);
     state.customHolidays.sort((a, b) => a.date.localeCompare(b.date));
     save();
     closeHolidayModal();
     renderHolidayList();
   };
-  document.getElementById("holiday-open-btn").onclick = openHolidayModal;
+  document.getElementById("holiday-open-btn").onclick = () => openHolidayModal();
   document.getElementById("holiday-modal-close").onclick = closeHolidayModal;
   renderDowGroupPicker();
   renderTemplateList();
@@ -1090,6 +1092,7 @@ function holidayRowHtml(h) {
         <span>${h.date}${h.endDate ? ` 〜 ${h.endDate}` : ""}${h.name ? `<span class="holiday-name">${escapeHtml(h.name)}</span>` : ""}</span>
         <span class="holiday-target">${holidayTargetLabel(h)}</span>
       </div>
+      <span class="icon-btn" data-edit-holiday="${h.id}" aria-label="編集">${ICON_EDIT}</span>
       <span class="icon-btn icon-btn-danger" data-del-holiday="${h.id}">${ICON_TRASH}</span>
     </div>
   `;
@@ -1116,11 +1119,19 @@ function renderHolidayTargets() {
 }
 
 // 「独自の休日を追加」の入力画面(開くたびに、空の状態から始める)
-function openHolidayModal() {
-  ["holiday-name", "holiday-input", "holiday-end"].forEach((id) => { document.getElementById(id).value = ""; });
+let editingHolidayId = null;
+function openHolidayModal(editId) {
+  const h = typeof editId === "string" ? state.customHolidays.find((x) => x.id === editId) : null;
+  editingHolidayId = h ? h.id : null;
+  document.getElementById("holiday-name").value = h ? h.name || "" : "";
+  document.getElementById("holiday-input").value = h ? h.date : "";
+  document.getElementById("holiday-end").value = h ? h.endDate || "" : "";
+  document.getElementById("holiday-modal-title").textContent = h ? "独自の休日を編集" : "独自の休日を追加";
+  document.getElementById("holiday-add-btn").textContent = h ? "保存" : "追加";
   const msg = document.getElementById("holiday-msg");
   msg.textContent = ""; msg.classList.add("hidden");
   holidayTargets.clear();
+  if (h) h.wpIds.forEach((id) => holidayTargets.add(id));
   renderHolidayTargets();
   document.getElementById("holiday-modal").classList.remove("hidden");
 }
@@ -1137,6 +1148,9 @@ function renderHolidayList() {
     return;
   }
   container.innerHTML = state.customHolidays.map(holidayRowHtml).join("");
+  container.querySelectorAll("[data-edit-holiday]").forEach((el) => {
+    el.onclick = () => openHolidayModal(el.dataset.editHoliday);
+  });
   container.querySelectorAll("[data-del-holiday]").forEach((el) => {
     el.onclick = () => {
       state.customHolidays = state.customHolidays.filter((h) => h.id !== el.dataset.delHoliday);
