@@ -15,7 +15,7 @@
 // ==========================================================
 // 初回ガイド  (js/features/onboarding.js)
 //
-// ・初めて開いたときに、サンプルのバイト先・シフトを入れない(空の状態から始める)
+// ・初めて開いたときに、サンプルの勤務先・シフトを入れない(空の状態から始める)
 // ・ホームに「はじめに」カードを表示(勤務先 → シフト → 年収の壁の確認)
 // ・かんたん登録: 勤務先名・時給・締め日・給料日だけで、勤務先を1件登録できる
 // ・すでに勤務先とシフトがある人(今までの利用者)には、何も表示しません。データも変更しません
@@ -57,10 +57,10 @@
     overlay.innerHTML = `
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="gd-modal-title">
         <div class="modal-header">
-          <span class="modal-title" id="gd-modal-title">バイト先をかんたん登録</span>
+          <span class="modal-title" id="gd-modal-title">勤務先をかんたん登録</span>
           <span class="modal-close" id="gd-close" aria-label="閉じる">✕</span>
         </div>
-        <div class="section-label small">バイト先の名前</div>
+        <div class="section-label small">勤務先の名前</div>
         <input type="text" id="gd-name" class="modal-input full" maxlength="30" placeholder="例: コンビニA" autocomplete="off">
         <div class="section-label small">時給(円)</div>
         <input type="number" id="gd-wage" class="modal-input full" inputmode="numeric" min="1" placeholder="例: 1100">
@@ -91,7 +91,7 @@
       const name = document.getElementById("gd-name").value.trim();
       const wage = Math.round(Number(document.getElementById("gd-wage").value));
       const err = document.getElementById("gd-error");
-      if (!name) { err.textContent = "バイト先の名前を入力してください。"; return; }
+      if (!name) { err.textContent = "勤務先の名前を入力してください。"; return; }
       if (!(wage >= 1 && wage <= 100000)) { err.textContent = "時給は1〜100000円で入力してください。"; return; }
       const wageHRaw = document.getElementById("gd-wage-h").value.trim();
       const wageH = wageHRaw === "" ? wage : Math.round(Number(wageHRaw));
@@ -164,7 +164,7 @@
         </div>
         <button type="button" class="gd-x" id="gd-dismiss" aria-label="はじめにを閉じる">閉じる</button>
       </div>
-      ${stepHtml(1, g.hasWp, "バイト先と時給を登録", "名前・時給・給料日だけで登録できます。後から変更も可能です。", "登録する", "gd-s1", false)}
+      ${stepHtml(1, g.hasWp, "勤務先と時給を登録", "名前・時給・給料日だけで登録できます。後から変更も可能です。", "登録する", "gd-s1", false)}
       ${stepHtml(2, g.hasShift, "シフトを入れる", "カレンダーで日付を選ぶと、給料が自動で計算されます。", "シフトを追加", "gd-s2", !g.hasWp)}
       ${stepHtml(3, g.goalSet, "月の目標を決める", "ホームに、目標までの進み具合が表示されます。", "設定する", "gd-s3", false)}
       <div class="gd-foot">以前のデータをお持ちの場合は、<button type="button" class="gd-link" id="gd-restore">設定からバックアップを復元</button>できます。</div>`;
@@ -226,7 +226,7 @@
       const hint = document.createElement("div");
       hint.id = "gd-add-hint";
       hint.className = "gd-add-hint";
-      hint.innerHTML = `先に、バイト先を登録してください。<button type="button" class="gd-btn" id="gd-add-reg">登録する</button>`;
+      hint.innerHTML = `先に、勤務先を登録してください。<button type="button" class="gd-btn" id="gd-add-reg">登録する</button>`;
       const anchor = document.getElementById("shared-fields");
       anchor.parentNode.insertBefore(hint, anchor);
       document.getElementById("gd-add-reg").onclick = openQuickStart;
@@ -733,4 +733,4 @@
   }
   document.addEventListener("touchend", end, { passive: true });
   document.addEventListener("touchcancel", () => { if (!busy) { tracking = false; reset(); } }, { passive: true });
-})();
+})();

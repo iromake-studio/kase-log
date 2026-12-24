@@ -482,7 +482,7 @@
               <li>従業員51人以上の企業(2027年10月から、対象が順に広がります)</li>
               <li>昼間の学生ではない</li>
             </ul>
-            <div class="wall-note-src"><b>確認先</b>アルバイト先など</div>
+            <div class="wall-note-src"><b>確認先</b>勤務先など</div>
           </div>
         </div>
 

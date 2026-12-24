@@ -287,3 +287,13 @@
 /* ホーム画面に追加する手順(iPhone / Android 切り替え) */
 .ah-seg { margin-bottom: 12px; }
 .ah-lead { font-size: 13px; line-height: 1.75; color: #3A3A3C; margin-bottom: 10px; }
+
+/* ---- 独自の休日 ---- */
+.holiday-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.holiday-target { font-size: 12px; color: #6C6C70; }
+.holiday-form { margin-top: 12px; }
+.holiday-targets { padding: 0 0 6px; }
+.holiday-targets .weekday-btn { flex: 0 0 auto; padding: 0 14px; }
+.st-fold-body .holiday-form .weekday-picker,
+.st-fold-body .holiday-form .tmpl-hint { padding-left: 0 !important; padding-right: 0 !important; }
+.st-fold-body .holiday-form .rate-add-btn { width: 100% !important; margin: 12px 0 0 !important; }

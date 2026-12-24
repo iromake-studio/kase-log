@@ -50,7 +50,7 @@
     const f = r.workedMinutes / total; // 休憩を引いたあとの割合(休憩は全体に按分する既存の考え方に合わせる)
     if (!(f > 0)) return r;
 
-    const dayType = getDayType(dateStr, holidays);
+    const dayType = getDayType(dateStr, holidays, workplace && workplace.id);
     const windows = (workplace.rates || [])
       .filter((x) => x.dayType === dayType)
       .map((x) => {
@@ -544,4 +544,4 @@
     try { if (state.tab === "rates") decorateDetail(); } catch (e) { console.error("勤務先の画面の表示でエラー(通常の表示のままにします)", e); }
   };
 
-})();
+})();
