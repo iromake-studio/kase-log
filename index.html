@@ -270,22 +270,7 @@
         <div class="tmpl-hint" style="padding:0 20px 8px">国の祝日ではないけれど、勤務先で休日の時給になる日を追加できます。追加した日の勤務は、休日の時給で計算されます。<br>例: 年末年始(12/29〜1/3)、お盆(8/13〜8/16)</div>
         <div class="list-pad">
           <div class="card" id="holiday-list"></div>
-          <div class="card pad-14 holiday-form">
-            <div class="wall-set-label">開始日</div>
-            <input type="date" id="holiday-input" class="modal-input">
-            <div class="wall-set-label">終了日(任意)</div>
-            <input type="date" id="holiday-end" class="modal-input">
-            <div class="tmpl-hint" style="padding:2px 0 0">1日だけなら、空のままで構いません。連続した日は、終了日を選ぶとまとめて追加できます。</div>
-            <div class="wall-set-label">名称(任意)</div>
-            <input type="text" id="holiday-name" class="modal-input" placeholder="例: 年末年始" maxlength="20">
-            <div id="holiday-target-wrap" class="hidden">
-              <div class="wall-set-label">対象の勤務先</div>
-              <div class="weekday-picker holiday-targets" id="holiday-targets"></div>
-              <div class="tmpl-hint" style="padding:2px 0 0">選ばない場合は、すべての勤務先に反映されます。</div>
-            </div>
-            <button id="holiday-add-btn" class="rate-add-btn" style="width:100%;margin-top:12px">追加する</button>
-          </div>
-          <div class="tmpl-hint hidden" id="holiday-msg" style="padding:6px 4px 0"></div>
+          <button class="rate-add-btn" id="holiday-open-btn">＋ 独自の休日を追加</button>
         </div>
         <div class="tmpl-hint" style="padding:10px 20px 8px">日本の祝日は、アプリが自動で反映します。設定は必要ありません。</div>
       </div>
@@ -331,6 +316,30 @@
         </div>
       </div>
       <button id="tmpl-modal-save" class="btn-primary" style="margin-top:16px">保存</button>
+    </div>
+  </div>
+
+  <!-- 独自の休日を追加するモーダル -->
+  <div id="holiday-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">独自の休日を追加</span>
+        <span id="holiday-modal-close" class="modal-close">✕</span>
+      </div>
+      <div class="section-label small">名称(任意)</div>
+      <input type="text" id="holiday-name" class="modal-input full" placeholder="例: 年末年始" maxlength="20">
+      <div class="section-label small">開始日</div>
+      <input type="date" id="holiday-input" class="modal-input full">
+      <div class="section-label small">終了日(任意)</div>
+      <input type="date" id="holiday-end" class="modal-input full">
+      <div class="tmpl-hint holiday-modal-hint">1日だけなら、空のままで構いません。連続した日は、終了日を選ぶとまとめて追加できます。</div>
+      <div id="holiday-target-wrap" class="hidden">
+        <div class="section-label small">対象の勤務先</div>
+        <div class="weekday-picker holiday-targets" id="holiday-targets"></div>
+        <div class="tmpl-hint holiday-modal-hint">選ばない場合は、すべての勤務先に反映されます。</div>
+      </div>
+      <div class="tmpl-hint hidden holiday-modal-msg" id="holiday-msg"></div>
+      <button id="holiday-add-btn" class="btn-primary" style="margin-top:16px">追加</button>
     </div>
   </div>
 

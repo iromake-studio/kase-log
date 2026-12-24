@@ -1044,12 +1044,12 @@ function renderSettings() {
     if (state.customHolidays.some((h) => h.date === val && (h.endDate || "") === endVal && key(h.wpIds) === key(wpIds))) { say("同じ日・同じ勤務先で、すでに追加されています。"); return; }
     state.customHolidays.push({ id: `h_${Date.now()}`, date: val, endDate: endVal, name: nameEl.value.trim().slice(0, 20), wpIds });
     state.customHolidays.sort((a, b) => a.date.localeCompare(b.date));
-    dateEl.value = "";
-    endEl.value = "";
-    nameEl.value = "";
     save();
+    closeHolidayModal();
     renderHolidayList();
   };
+  document.getElementById("holiday-open-btn").onclick = openHolidayModal;
+  document.getElementById("holiday-modal-close").onclick = closeHolidayModal;
   renderDowGroupPicker();
   renderTemplateList();
 }
@@ -1113,6 +1113,19 @@ function renderHolidayTargets() {
       renderHolidayTargets();
     };
   });
+}
+
+// 「独自の休日を追加」の入力画面(開くたびに、空の状態から始める)
+function openHolidayModal() {
+  ["holiday-name", "holiday-input", "holiday-end"].forEach((id) => { document.getElementById(id).value = ""; });
+  const msg = document.getElementById("holiday-msg");
+  msg.textContent = ""; msg.classList.add("hidden");
+  holidayTargets.clear();
+  renderHolidayTargets();
+  document.getElementById("holiday-modal").classList.remove("hidden");
+}
+function closeHolidayModal() {
+  document.getElementById("holiday-modal").classList.add("hidden");
 }
 
 function renderHolidayList() {

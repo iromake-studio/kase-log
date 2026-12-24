@@ -291,9 +291,7 @@
 /* ---- 独自の休日 ---- */
 .holiday-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .holiday-target { font-size: 12px; color: #6C6C70; }
-.holiday-form { margin-top: 12px; }
 .holiday-targets { padding: 0 0 6px; }
 .holiday-targets .weekday-btn { flex: 0 0 auto; padding: 0 14px; }
-.st-fold-body .holiday-form .weekday-picker,
-.st-fold-body .holiday-form .tmpl-hint { padding-left: 0 !important; padding-right: 0 !important; }
-.st-fold-body .holiday-form .rate-add-btn { width: 100% !important; margin: 12px 0 0 !important; }
+.holiday-modal-hint { padding: 6px 0 0; }
+.holiday-modal-msg { color: #D70015; font-weight: 600; }
