@@ -901,9 +901,11 @@ function renderRates() {
   });
   document.querySelectorAll("[data-delete-rate]").forEach((el) => {
     el.onclick = () => {
-      wp.rates = wp.rates.filter((r) => r.id !== el.dataset.deleteRate);
-      save();
-      renderRates();
+      showConfirm("この時給ルールを削除しますか？", () => {
+        wp.rates = wp.rates.filter((r) => r.id !== el.dataset.deleteRate);
+        save();
+        renderRates();
+      });
     };
   });
   document.getElementById("rate-add-btn").onclick = () => {
@@ -1153,9 +1155,13 @@ function renderHolidayList() {
   });
   container.querySelectorAll("[data-del-holiday]").forEach((el) => {
     el.onclick = () => {
-      state.customHolidays = state.customHolidays.filter((h) => h.id !== el.dataset.delHoliday);
-      save();
-      renderHolidayList();
+      const h = state.customHolidays.find((x) => x.id === el.dataset.delHoliday);
+      const label = h && h.name ? `「${h.name}」` : "この休日";
+      showConfirm(`${label}を削除しますか？`, () => {
+        state.customHolidays = state.customHolidays.filter((x) => x.id !== el.dataset.delHoliday);
+        save();
+        renderHolidayList();
+      });
     };
   });
 }
