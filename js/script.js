@@ -1251,6 +1251,10 @@ function showConfirm(message, onConfirm, options = {}) {
   const okOnly = !onConfirm;
   row.classList.toggle("ok-only", okOnly);
   okBtn.textContent = options.okLabel || (okOnly ? "OK" : "削除する");
+  // 削除の確認(ボタン名が「削除する」)は、安全側の「キャンセル」を目立たせ、「元に戻せません。」も添える
+  const danger = !okOnly && okBtn.textContent === "削除する";
+  row.classList.toggle("is-danger", danger);
+  document.getElementById("confirm-modal-warn").classList.toggle("hidden", !danger);
   const modal = document.getElementById("confirm-modal");
   modal.classList.remove("hidden");
   const close = () => modal.classList.add("hidden");

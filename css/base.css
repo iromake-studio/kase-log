@@ -197,6 +197,13 @@ select.row-input {
 .confirm-btn-row .btn-primary { flex: 1; }
 .confirm-btn-row.ok-only .btn-confirm-cancel { display: none; }
 .confirm-btn-row.ok-only .btn-primary { background: var(--brand); }
+/* 削除以外の確認(復元・変更など)は、「OK側」を緑にする */
+.confirm-btn-row:not(.is-danger) .btn-primary { background: var(--brand); }
+/* 削除の確認: 安全な「キャンセル」を緑・右側(押しやすい側)に、「削除する」は赤い枠だけにする */
+.confirm-btn-row.is-danger { flex-direction: row-reverse; }
+.confirm-btn-row.is-danger #confirm-modal-ok { background: #fff; color: #D70015; border: 1.5px solid #D70015; }
+.confirm-btn-row.is-danger #confirm-modal-cancel { background: var(--brand); color: #fff; border-color: var(--brand); }
+.confirm-warn { font-size: 13px; font-weight: 700; color: #D70015; padding: 0 0 16px; margin-top: -10px; }
 
 /* 日ごとのシフト一覧(日付のポップアップ・テンプレート一覧) */
 .day-shift-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid #E5E5EA; }

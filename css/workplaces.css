@@ -108,6 +108,7 @@
   padding: 10px 20px calc(16px + env(safe-area-inset-bottom, 0px));
   transform: translateY(100%); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
+  display: flex; flex-direction: column;
 }
 .wd-sheet-overlay.is-open .wd-sheet { transform: translateY(0); }
 .wd-grab { width: 36px; height: 4px; border-radius: 2px; background: #D1D1D6; margin: 0 auto 14px; }
@@ -116,10 +117,11 @@
 .wd-sheet-ok, .wd-sheet-cancel {
   display: block; width: 100%; height: 50px; border-radius: 14px; border: none; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer;
 }
-.wd-sheet-ok { background: #FF3B30; color: #fff; }
-.wd-sheet-ok:active { background: #E0332A; }
-.wd-sheet-cancel { background: #F2F2F7; color: #1C1C1E; margin-top: 10px; }
-.wd-sheet-cancel:active { background: #E5E5EA; }
+/* 安全な「キャンセル」を緑で上に、「削除する」は赤い枠だけで下に(アプリ共通の削除確認と同じ) */
+.wd-sheet-ok { order: 2; background: #fff; color: #D70015; border: 1.5px solid #D70015; margin-top: 10px; }
+.wd-sheet-ok:active { background: #FFF1F0; }
+.wd-sheet-cancel { order: 1; background: var(--brand); color: #fff; }
+.wd-sheet-cancel:active { filter: brightness(0.92); }
 /* PC: 画面の下ではなく、真ん中に出す */
 @media (min-width: 1024px) {
   .wd-sheet-overlay { align-items: center; }
