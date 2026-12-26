@@ -12,7 +12,7 @@ let state = {
   tab: "home",
   workplaces: [],
   shifts: [],
-  monthlyGoal: 80000,
+  monthlyGoal: 0, // 0 = 未設定(自分で決めた金額だけを使う)
   holidays: [], // 国の祝日(アプリが自動で管理する)
   customHolidays: [], // 独自の休日 {id, date(開始日), endDate(終了日・1日だけなら空), name, wpIds: 空ならすべての勤務先}
   editingShiftId: null,
@@ -249,7 +249,9 @@ function load() {
     state.shifts = sh ? JSON.parse(sh) : [];
     if (st) {
       const parsed = JSON.parse(st);
-      state.monthlyGoal = typeof parsed.monthlyGoal === "number" ? parsed.monthlyGoal : 80000;
+      state.monthlyGoal = typeof parsed.monthlyGoal === "number" ? parsed.monthlyGoal : 0;
+      // 以前は初期値が80,000円だった。自分で決めた記録(guideGoalSet)が無いなら、未設定に戻す
+      if (state.monthlyGoal === 80000 && !(loadMeta() || {}).guideGoalSet) state.monthlyGoal = 0;
       state.holidays = Array.isArray(parsed.holidays) ? parsed.holidays : [];
       if (Array.isArray(parsed.customHolidays)) {
         state.customHolidays = parsed.customHolidays
@@ -579,6 +581,8 @@ function renderAddScreen() {
   wpSelect.innerHTML = `<option value="">選択してください</option>` +
     state.workplaces.map((w) => `<option value="${w.id}">${escapeHtml(w.name)}</option>`).join("");
   wpSelect.value = editing ? editing.workplaceId : (state.workplaces.some((w) => w.id === prevWp) ? prevWp : "");
+  // 勤務先が1つだけなら、最初から選んでおく
+  if (!editing && !wpSelect.value && state.workplaces.length === 1) wpSelect.value = state.workplaces[0].id;
 
   templateSelect.innerHTML = `<option value="">テンプレートを選択</option>` +
     state.templates.map((t) => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join("");
@@ -646,19 +650,32 @@ function updateAddResult() {
   const breakMin = Number(document.getElementById("add-break").value) || 0;
   const box = document.getElementById("add-result");
   const saveBtn = document.getElementById("add-save");
+  saveBtn.textContent = "保存する";
 
   if (isAddMultiMode()) {
     const dates = [...state.multiDates].sort();
-    if (!wp || !start || !end) {
-      box.className = "result-card";
-      box.innerHTML = `勤務先と出勤・退勤時間を入力してください`;
-      saveBtn.disabled = true;
-      return;
-    }
+    // 保存できないときは、ボタン自体に「何が足りないか」を出す(上から順に: 日付 → 勤務先 → 時間)
+    const setSaveLabel = (t) => { saveBtn.textContent = t; };
+    setSaveLabel("保存する");
     if (dates.length === 0) {
       box.className = "result-card";
       box.innerHTML = `カレンダーから日付を選んでください`;
       saveBtn.disabled = true;
+      setSaveLabel("日付を選んでください");
+      return;
+    }
+    if (!wp) {
+      box.className = "result-card";
+      box.innerHTML = `勤務先を選んでください`;
+      saveBtn.disabled = true;
+      setSaveLabel("勤務先を選んでください");
+      return;
+    }
+    if (!start || !end) {
+      box.className = "result-card";
+      box.innerHTML = `出勤・退勤時間を入力してください`;
+      saveBtn.disabled = true;
+      setSaveLabel("出勤・退勤時間を入力してください");
       return;
     }
     if (dates.length === 1) {
@@ -1021,11 +1038,13 @@ function getNextPayout(workplace, today) {
 
 // ---------- SETTINGS ----------
 function renderSettings() {
-  document.getElementById("settings-goal").value = state.monthlyGoal;
-  document.getElementById("settings-goal").oninput = (e) => {
+  const goalEl = document.getElementById("settings-goal");
+  goalEl.value = state.monthlyGoal > 0 ? state.monthlyGoal : "";
+  goalEl.placeholder = "未設定(例: 80000)";
+  goalEl.oninput = (e) => {
     state.monthlyGoal = Number(e.target.value) || 0;
     save();
-    saveMeta({ guideGoalSet: true }); // 初回ガイド「月の目標」を完了にする
+    if (state.monthlyGoal > 0) saveMeta({ guideGoalSet: true }); // 初回ガイド「月の目標」を完了にする
   };
   renderHolidayList();
   document.getElementById("holiday-add-btn").onclick = () => {
