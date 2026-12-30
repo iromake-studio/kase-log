@@ -71,7 +71,7 @@
   function backupFileName() {
     const d = new Date();
     const p = (n) => String(n).padStart(2, "0");
-    return `jikyu-backup-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.json`;
+    return `kaselog-backup-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.json`;
   }
 
   async function exportBackup() {
@@ -82,7 +82,7 @@
     // スマホはまず共有シート(ファイルに保存/LINE/メール等)を試す
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: "時給アプリのバックアップ" });
+        await navigator.share({ files: [file], title: "かせログのバックアップ" });
         saveMeta({ lastBackupAt: new Date().toISOString() });
         refreshStatus();
         return;
@@ -179,6 +179,47 @@
       : `最終バックアップ: ${new Date(meta.lastBackupAt).toLocaleDateString("ja-JP")}(${d === 0 ? "今日" : d + "日前"})`;
     el.classList.toggle("backup-stale", stale);
   }
+
+  // ---------- ホームのお知らせ: 30日バックアップしていないとき ----------
+  const REMIND_MIN_SHIFTS = 5;   // シフトが5件以上たまってから出す(使い始めには出さない)
+  const SNOOZE_DAYS = 7;         // 「あとで」を押したら、7日は出さない
+  function injectBackupRemind() {
+    const host = document.getElementById("home-content");
+    if (!host || host.querySelector(".br-card, .gd-card")) return; // 初回ガイドが出ているあいだは出さない
+    if (state.shifts.length < REMIND_MIN_SHIFTS) return;
+    const meta = loadMeta();
+    const d = daysSince(meta.lastBackupAt);
+    if (d !== null && d < REMIND_DAYS) return;
+    if (meta.backupRemindUntil && Date.now() < new Date(meta.backupRemindUntil).getTime()) return;
+    const card = document.createElement("div");
+    card.className = "br-card";
+    card.innerHTML = `
+      <div class="br-row">
+        <svg class="br-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        <div class="br-main">
+          <div class="br-title">${d === null ? "まだバックアップを取っていません" : `バックアップから${d}日たちました`}</div>
+          <div class="br-body">機種変更や、ブラウザの履歴削除でデータが消えることがあります。</div>
+          <div class="br-btns">
+            <button type="button" class="br-later">あとで</button>
+            <button type="button" class="br-go">バックアップする</button>
+          </div>
+        </div>
+      </div>`;
+    card.querySelector(".br-later").onclick = () => {
+      saveMeta({ backupRemindUntil: new Date(Date.now() + SNOOZE_DAYS * 86400000).toISOString() });
+      card.remove();
+    };
+    card.querySelector(".br-go").onclick = async () => {
+      await exportBackup();
+      if (daysSince(loadMeta().lastBackupAt) === 0) card.remove(); // 保存できたときだけ閉じる
+    };
+    host.insertBefore(card, host.firstChild);
+  }
+  const baseRenderHomeForBackup = renderHome;
+  renderHome = function () {
+    baseRenderHomeForBackup();
+    try { injectBackupRemind(); } catch (e) { console.error("バックアップのお知らせでエラー", e); }
+  };
 
   // 設定タブのバックアップ欄と、免責事項の文章(枠は index.html にあります)
   function setupSettingsSection() {
@@ -331,10 +372,10 @@
     return list.map((s) => {
       const inner = `
         <div class="cs-ic" aria-hidden="true">${iconSvg(s.icon)}</div>
-        <div class="cs-main"><div class="cs-title">${esc(s.title)}</div><div class="cs-body">${esc(s.body)}</div>${s.guide ? '<div class="cs-more">くわしく見る ›</div>' : ""}</div>`;
+        <div class="cs-main"><div class="cs-title">${esc(s.title)}</div><div class="cs-body">${esc(s.body).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")}</div>${s.guide ? '<div class="cs-more">くわしく見る ›</div>' : ""}</div>`;
       return s.guide
         ? `<button type="button" class="cs-item cs-tap" data-guide="${esc(s.guide)}">${inner}</button>`
-        : `<div class="cs-item">${inner}</div>`;
+        : `<div class="cs-item${s.emphasis ? " cs-em" : ""}">${inner}</div>`;
     }).join("");
   }
 

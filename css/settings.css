@@ -210,6 +210,21 @@
 .disclaimer-modal .disc-modal-head { background: linear-gradient(180deg, var(--brand-tint, #E6F6EE), rgba(230, 246, 238, 0) 100%); margin: -18px -18px 4px; padding: 20px 18px 8px; border-radius: 16px 16px 0 0; }
 .cs-item { display: flex; gap: 12px; padding: 13px 2px; border-bottom: 0.5px solid #E5E5EA; }
 .cs-item:last-child { border-bottom: none; }
+/* 同意画面で、いちばん大事な項目(ベータ版・バックアップ)を薄い緑の枠で目立たせる */
+.cs-item.cs-em { background: #E6F6EE; border: 1px solid #BFE6D2; border-radius: 14px; padding: 14px 12px; margin: 6px 0; }
+.cs-em .cs-body strong { color: #1C1C1E; font-weight: 700; }
+/* ホームの「バックアップしましょう」お知らせ */
+.br-card { margin: 8px 20px 12px; padding: 14px 16px; background: #fff; border: 1px solid #BFE6D2; border-radius: 14px; }
+@media (min-width: 1024px) { #home-content > .br-card { grid-column: 1 / -1; margin: 0 0 16px; } }
+.br-row { display: flex; gap: 10px; align-items: flex-start; }
+.br-ic { flex: none; margin-top: 2px; color: var(--brand, #12A36A); }
+.br-main { flex: 1; min-width: 0; }
+.br-title { font-size: 14px; font-weight: 700; color: #1C1C1E; }
+.br-body { font-size: 13px; color: #6C6C70; margin-top: 3px; line-height: 1.5; }
+.br-btns { display: flex; gap: 10px; margin-top: 12px; max-width: 360px; }
+.br-btns button { padding: 10px; border: 0; border-radius: 10px; font-family: inherit; font-size: 14px; cursor: pointer; }
+.br-later { flex: 1; background: #F2F2F7; color: #1C1C1E; font-weight: 600; }
+.br-go { flex: 1.4; background: var(--brand, #12A36A); color: #fff; font-weight: 700; }
 .cs-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--brand-dark, #0B7F52); background: linear-gradient(145deg, #F1FAF5, #CDEBDD); box-shadow: 0 2px 6px var(--brand-shadow, rgba(18, 163, 106, 0.3)); }
 .cs-title { font-size: 14px; font-weight: 700; line-height: 1.5; }
 .cs-body { font-size: 13px; color: #636366; line-height: 1.65; margin-top: 2px; }
