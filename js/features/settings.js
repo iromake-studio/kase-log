@@ -246,7 +246,7 @@
     ov.innerHTML = `
       <div class="modal disclaimer-modal" role="dialog" aria-modal="true" aria-labelledby="disc-full-title">
         <div class="disc-modal-head"><div class="disc-modal-title" id="disc-full-title">ご利用にあたって</div></div>
-        <div class="disc-modal-body">${disclaimerItemsHtml()}</div>
+        <div class="disc-modal-body">${disclaimerItemsHtml()}<a class="terms-link" href="terms.html" target="_blank" rel="noopener">利用規約・プライバシーポリシーを見る(別のページで開きます) ›</a></div>
         <button class="btn-confirm-cancel disc-modal-btn" id="disc-full-close">閉じる</button>
       </div>`;
     document.body.appendChild(ov);
@@ -497,7 +497,8 @@
         </a>
         <div class="fb-note" id="fb-note" role="status" hidden>フォームのURLが未設定です(feedback.js の先頭で設定します)</div>
       </div>
-      <div class="fb-version" id="fb-version">${esc(versionText())}</div>`;
+      <div class="fb-version" id="fb-version">${esc(versionText())}</div>
+      <a class="terms-link terms-link-foot" href="terms.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>`;
     wrap.querySelector("#fb-send").addEventListener("click", (e) => {
       if (urlReady()) return; // 設定済みなら、そのままリンクとして新しいタブで開く
       e.preventDefault();
